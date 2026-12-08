@@ -299,7 +299,7 @@ class QuarantineManager
         $absDest   = $this->orphansDir . $sourcePath;
 
         if ( ! $wp_filesystem->move( $absSource, $absDest, true ) ) {
-            // Fallback: copy + verify + delete (cross-device move)
+            // Cross-device move: copy, verify, delete.
             if ( ! copy( $absSource, $absDest ) ) {
                 // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- internal runtime exception, not rendered to the browser.
                 throw new \RuntimeException( 'copy() failed for: ' . $sourcePath );

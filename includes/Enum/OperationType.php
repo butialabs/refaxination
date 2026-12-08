@@ -11,6 +11,8 @@ enum OperationType: string
     case Quarantine = 'quarantine';
     case Restore    = 'restore';
     case Reset      = 'reset';
+    case Compress        = 'compress';
+    case CompressRestore = 'compress_restore';
 
     public function label(): string
     {
@@ -20,6 +22,8 @@ enum OperationType: string
             self::Quarantine => 'quarantine',
             self::Restore    => 'restore',
             self::Reset      => 'reset',
+            self::Compress        => 'compress',
+            self::CompressRestore => 'compress restore',
         };
     }
 }

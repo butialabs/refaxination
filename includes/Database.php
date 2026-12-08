@@ -6,7 +6,7 @@ namespace Refaxination;
 
 class Database
 {
-    public const DB_VERSION    = '1.0.0';
+    public const DB_VERSION    = '1.1.0';
     public const OPTION_KEY    = 'refaxination_db_version';
 
     public static function tableName(string $suffix): string
@@ -19,6 +19,7 @@ class Database
     public static function refsTable(): string     { return self::tableName('references'); }
     public static function opsTable(): string      { return self::tableName('operations'); }
     public static function movesTable(): string    { return self::tableName('moves'); }
+    public static function compressionsTable(): string { return self::tableName('compressions'); }
 
     public static function install(): void
     {
@@ -49,6 +50,7 @@ class Database
   status          VARCHAR(20)     NOT NULL DEFAULT 'pending',
   scanned_refs_at DATETIME                 DEFAULT NULL,
   moved_at        DATETIME                 DEFAULT NULL,
+  compressed_at   DATETIME                 DEFAULT NULL,
   first_seen_at   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at      DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
@@ -58,7 +60,8 @@ class Database
   KEY idx_parent_id (parent_id),
   KEY idx_is_thumbnail (is_thumbnail),
   KEY idx_extension (extension),
-  KEY idx_scanned_refs_at (scanned_refs_at)
+  KEY idx_scanned_refs_at (scanned_refs_at),
+  KEY idx_compressed_at (compressed_at)
 ) {$charset};");
 
         $refs = self::refsTable();
@@ -118,6 +121,27 @@ class Database
   KEY idx_moved_at (moved_at)
 ) {$charset};");
 
+        $compressions = self::compressionsTable();
+        dbDelta("CREATE TABLE {$compressions} (
+  id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  file_id         BIGINT UNSIGNED NOT NULL,
+  operation_id    BIGINT UNSIGNED NOT NULL,
+  engine          VARCHAR(20)     NOT NULL DEFAULT '',
+  mime_type       VARCHAR(127)    NOT NULL DEFAULT '',
+  quality         TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  original_size   BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  compressed_size BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  backup_path     VARCHAR(767)    NOT NULL DEFAULT '',
+  is_dry_run      TINYINT(1)      NOT NULL DEFAULT 0,
+  compressed_at   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  restored_at     DATETIME                 DEFAULT NULL,
+  PRIMARY KEY (id),
+  KEY idx_file_id (file_id),
+  KEY idx_operation_id (operation_id),
+  KEY idx_is_dry_run (is_dry_run),
+  KEY idx_restored_at (restored_at)
+) {$charset};");
+
         update_option(self::OPTION_KEY, self::DB_VERSION);
     }
 
@@ -129,8 +153,11 @@ class Database
             $wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $table ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
         }
 
+        // Audit logs: only dropped on request.
         if ($dropMoves) {
-            $wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', self::movesTable() ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
+            foreach ([self::movesTable(), self::compressionsTable()] as $table) {
+                $wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $table ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
+            }
         }
 
         delete_option(self::OPTION_KEY);
@@ -174,7 +201,8 @@ class Database
             $opId
         ) );
 
-        $duration = $op ? (int) (time() - strtotime($op->started_at)) : 0;
+        // started_at is in site-local time.
+        $duration = $op ? max(0, (int) (current_time('timestamp') - strtotime($op->started_at))) : 0; // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested
 
         $wpdb->update(self::opsTable(), [ // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
             'status'       => $status,
@@ -211,16 +239,32 @@ class Database
         );
     }
 
-    public static function getLastOperation(): ?object
+    /** @param list<string> $types Operation types to consider; empty means all. */
+    public static function getLastOperation(array $types = []): ?object
     {
         global $wpdb;
 
+        if ($types === []) {
+            return $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+                $wpdb->prepare(
+                    "SELECT * FROM %i WHERE status != %s ORDER BY completed_at DESC LIMIT 1",
+                    self::opsTable(),
+                    'running'
+                )
+            );
+        }
+
+        $placeholders = implode(', ', array_fill(0, count($types), '%s'));
+
+        // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
         return $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
             $wpdb->prepare(
-                "SELECT * FROM %i WHERE status != %s ORDER BY completed_at DESC LIMIT 1",
+                "SELECT * FROM %i WHERE status != %s AND operation_type IN ($placeholders) ORDER BY completed_at DESC LIMIT 1",
                 self::opsTable(),
-                'running'
+                'running',
+                ...$types
             )
         );
+        // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
     }
 }

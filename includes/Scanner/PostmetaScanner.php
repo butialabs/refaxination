@@ -230,7 +230,6 @@ class PostmetaScanner implements ScannerInterface
     {
         $paths = [];
 
-        // Match any scheme+host combination followed by the uploads path
         preg_match_all(
             '~https?://[^/\s\'"<>]+' . preg_quote($uploadsPath, '~') . '([^\s\'"<>\)]+)~i',
             $value,

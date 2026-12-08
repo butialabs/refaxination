@@ -7,10 +7,6 @@ namespace Refaxination\Scanner;
 use Refaxination\Database;
 use Refaxination\Enum\SourceType;
 
-/**
- * Seriously Simple Podcasting scanner.
- * Scans audio_file (full URL) and enclosure (multi-line: URL\nfilesize\nmimetype).
- */
 class SspScanner implements ScannerInterface
 {
     public function getSourceType(): SourceType
@@ -56,7 +52,7 @@ class SspScanner implements ScannerInterface
         foreach ($rows as $row) {
             $rawValue = $row['meta_value'];
 
-            // enclosure meta is multi-line: URL\nfilesize\nmimetype
+            // enclosure is "URL\nfilesize\nmimetype".
             $url = $row['meta_key'] === 'enclosure'
                 ? trim(explode("\n", $rawValue)[0])
                 : trim($rawValue);

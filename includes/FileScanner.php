@@ -53,13 +53,11 @@ class FileScanner
             }
         }
 
-        // Drain any output buffers WordPress opened so that WP_CLI::line() reaches
-        // the terminal immediately instead of being held until script exit.
+        // Flush WordPress output buffers so progress shows up right away.
         while (ob_get_level() > 0) {
             ob_end_flush();
         }
 
-        // Count total first so progress shows X / N from the start
         \WP_CLI::line(__('Counting files...', 'refaxination'));
         $total = 0;
         foreach ($this->fs->listContents('', true)->filter(fn(StorageAttributes $attrs) => $attrs->isFile()) as $item) {
@@ -88,7 +86,7 @@ class FileScanner
 
             if ($skipping) {
                 if ($path <= $cursor) {
-                    $progress->tick(); // advance bar past already-processed files
+                    $progress->tick();
                     continue;
                 }
                 $skipping = false;
@@ -248,9 +246,6 @@ class FileScanner
                 }
             }
 
-            if (count($parentIndex) > 0) {
-                // Unique parent count is set size of parentIndex values
-            }
         }
 
         $parentCount = (int) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -268,13 +263,13 @@ class FileScanner
         $dir      = dirname($relativePath);
         $baseName = pathinfo($filename, PATHINFO_FILENAME);
 
-        // Pattern: name-WxH.ext  (e.g. image-300x200.jpg)
+        // image-300x200.jpg
         if (preg_match('/^(.+)-(\d+)x(\d+)$/', $baseName, $m)) {
             $parentFilename = $m[1] . '.' . $ext;
             return ($dir !== '.' ? $dir . '/' : '') . $parentFilename;
         }
 
-        // Pattern: name-scaled.ext or name-rotated.ext
+        // image-scaled.jpg, image-rotated.jpg
         if (preg_match('/^(.+)-(scaled|rotated)$/', $baseName, $m)) {
             $parentFilename = $m[1] . '.' . $ext;
             return ($dir !== '.' ? $dir . '/' : '') . $parentFilename;
@@ -291,8 +286,10 @@ class FileScanner
             return true;
         }
 
-        if (str_contains($path, '/orphans/') || str_starts_with($path, 'orphans/')) {
-            return true;
+        foreach (['orphans/', 'refaxination-orphans/', 'refaxination-originals/'] as $dir) {
+            if (str_starts_with($path, $dir) || str_contains($path, '/' . $dir)) {
+                return true;
+            }
         }
 
         return false;

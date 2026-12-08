@@ -1,8 +1,9 @@
-/* Refaxination admin */
 (function () {
     'use strict';
 
-    var __ = wp.i18n.__;
+    var __ = (window.wp && window.wp.i18n && window.wp.i18n.__)
+        ? window.wp.i18n.__
+        : function (text) { return text; };
 
     function rfxPost(callback) {
         var body = new URLSearchParams({
@@ -21,7 +22,6 @@
         thumbnails: __('Detecting thumbnails…', 'refaxination'),
     };
 
-    // live operation banner (rendered below h1, visible on all tabs)
     if (document.getElementById('rfx-live-operation')) {
         var elProcessed = document.getElementById('rfx-live-processed');
         var elTotal = document.getElementById('rfx-live-total');
@@ -53,7 +53,6 @@
         }());
     }
 
-    // image preview tooltip
     var rfxTooltip = (function () {
         var el = null;
         var img = null;
@@ -107,7 +106,6 @@
         rfxTooltip.move(e.clientX, e.clientY);
     });
 
-    // thumbnail row toggle (files tab)
     document.addEventListener('click', function (e) {
         var btn = e.target.closest('.rfx-thumb-toggle');
         if (!btn) return;
@@ -127,7 +125,6 @@
         }
     });
 
-    // command builder
     if (!document.getElementById('rfx-cli-gen')) return;
 
     var CMDS = {
@@ -166,6 +163,82 @@
                     }
                 }
                 return { cmd: parts.join(' '), note: '' };
+            },
+        },
+        'compress': {
+            build: function () {
+                var parts = ['wp refaxination compress run'];
+                var dryChk = document.getElementById('c-dryrun-chk');
+                var val = function (id, def) { return document.getElementById(id).value || def; };
+                if (dryChk.checked) parts.push('--dry-run');
+                if (document.getElementById('c-quality-chk').checked) {
+                    var q = Math.min(100, Math.max(1, parseInt(val('c-quality-val', '90'), 10) || 90));
+                    parts.push('--quality=' + q);
+                }
+                if (document.getElementById('c-engine-chk').checked) parts.push('--engine=' + val('c-engine-val', 'gd'));
+                if (document.getElementById('c-minsaving-chk').checked) {
+                    parts.push('--min-saving=' + (parseFloat(val('c-minsaving-val', '1')) || 0));
+                }
+                if (document.getElementById('c-batch-chk').checked) {
+                    parts.push('--batch=' + (parseInt(val('c-batch-val', '50'), 10) || 50));
+                }
+                if (document.getElementById('c-resume-chk').checked) parts.push('--resume');
+                if (document.getElementById('c-force-chk').checked) parts.push('--force');
+                var note = '';
+                if (document.getElementById('c-status-chk').checked) {
+                    var statuses = Array.from(document.querySelectorAll('.rfx-status-input:checked'))
+                        .map(function (el) { return el.value; });
+                    if (statuses.length === 0) {
+                        note = __('⚠️ Select at least one status.', 'refaxination');
+                    } else if (statuses.join(',') !== 'referenced,library_only') {
+                        parts.push('--status=' + statuses.join(','));
+                    }
+                }
+                if (!note) {
+                    note = dryChk.checked
+                        ? __('✔ Dry run active, no image will be replaced.', 'refaxination')
+                        : __('⚠️ Live run, images will be replaced (originals kept in quarantine, refaxination-originals/).', 'refaxination');
+                }
+                return { cmd: parts.join(' '), note: note };
+            },
+        },
+        'compress-restore': {
+            build: function () {
+                var parts = ['wp refaxination compress restore'];
+                var allChk = document.getElementById('cr-all-chk');
+                var fileidChk = document.getElementById('cr-fileid-chk');
+                var note = '';
+                if (allChk.checked && fileidChk.checked) {
+                    note = __('⛔ --all and --file-id are mutually exclusive. Remove one of them.', 'refaxination');
+                } else if (allChk.checked) {
+                    parts.push('--all');
+                } else if (fileidChk.checked) {
+                    var v = document.getElementById('cr-fileid-val').value;
+                    if (v) parts.push('--file-id=' + parseInt(v, 10));
+                    else note = __('⚠️ Enter the file ID.', 'refaxination');
+                } else {
+                    note = __('⚠️ Select --all or --file-id to specify what to restore.', 'refaxination');
+                }
+                if (document.getElementById('cr-dryrun-chk').checked) parts.push('--dry-run');
+                return { cmd: parts.join(' '), note: note };
+            },
+        },
+        'compress-engines': {
+            build: function () { return { cmd: 'wp refaxination compress engines', note: '' }; },
+        },
+        'compress-purge': {
+            build: function () {
+                var parts = ['wp refaxination compress purge-quarantine'];
+                var dry = document.getElementById('cp-dryrun-chk').checked;
+                if (document.getElementById('cp-older-chk').checked) {
+                    parts.push('--older-than=' + (parseInt(document.getElementById('cp-older-val').value, 10) || 30));
+                }
+                if (dry) parts.push('--dry-run');
+                if (document.getElementById('cp-yes-chk').checked) parts.push('--yes');
+                var note = dry
+                    ? __('✔ Dry run active, nothing will be deleted from the quarantine.', 'refaxination')
+                    : __('⚠️ The quarantined originals will be deleted and those images can no longer be restored.', 'refaxination');
+                return { cmd: parts.join(' '), note: note };
             },
         },
         'quarantine': {
@@ -250,8 +323,9 @@
         },
     };
 
-    var activeCmd = 'scan-files';
     var tabs = Array.from(document.querySelectorAll('.rfx-cmd-tab'));
+    var activeTab = document.querySelector('.rfx-cmd-tab.active') || tabs[0];
+    var activeCmd = activeTab ? activeTab.dataset.cmd : '';
     var panels = Array.from(document.querySelectorAll('.rfx-cmd-panel'));
     var output = document.getElementById('rfx-generated-cmd');
     var noteEl = document.getElementById('rfx-output-note');
@@ -292,6 +366,13 @@
     wireToggle('rs-tables-chk', null, 'rs-tables-warn');
     wireToggle('rp-format-chk', 'rp-format-row', null);
     wireToggle('rp-status-chk', 'rp-status-row', null);
+    wireToggle('c-quality-chk', 'c-quality-row', null);
+    wireToggle('c-engine-chk', 'c-engine-row', null);
+    wireToggle('c-minsaving-chk', 'c-minsaving-row', null);
+    wireToggle('c-batch-chk', 'c-batch-row', null);
+    wireToggle('c-status-chk', 'c-statuses', null);
+    wireToggle('cr-fileid-chk', 'cr-fileid-row', null);
+    wireToggle('cp-older-chk', 'cp-older-row', null);
 
     document.getElementById('rfx-cli-gen').addEventListener('input', rebuild);
     document.getElementById('rfx-cli-gen').addEventListener('change', rebuild);

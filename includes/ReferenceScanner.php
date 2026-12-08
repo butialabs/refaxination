@@ -17,7 +17,6 @@ use Refaxination\Scanner\YoastScanner;
 
 class ReferenceScanner
 {
-    /** @var list<ScannerInterface> */
     private array $scanners;
 
     public function __construct()
@@ -116,7 +115,6 @@ class ReferenceScanner
                 }
             }
 
-            // Mark batch as scanned
             $ids          = array_column($batch, 'id');
             $placeholders = implode(',', array_fill(0, count($ids), '%d'));
             // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
@@ -239,7 +237,6 @@ class ReferenceScanner
         \WP_CLI\Utils\format_items('table', $rows, ['status', 'cnt']);
     }
 
-    /** @return list<ScannerInterface> */
     private function buildScanners(): array
     {
         $scanners = [
@@ -253,7 +250,6 @@ class ReferenceScanner
             new YoastScanner(),
         ];
 
-        // Allow plugins to add custom scanners
         $extra = apply_filters('refaxination_reference_scanners', []);
 
         foreach ($extra as $scanner) {

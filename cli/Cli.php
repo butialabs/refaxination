@@ -54,7 +54,7 @@ class Cli extends \WP_CLI_Command
     }
 
     /**
-     * Move orphaned files to wp-content/orphans/.
+     * Move orphaned files to uploads/refaxination-orphans/.
      *
      * ## OPTIONS
      *
@@ -100,7 +100,7 @@ class Cli extends \WP_CLI_Command
     }
 
     /**
-     * Restore files from wp-content/orphans/ back to uploads/.
+     * Move files in the cleanup quarantine back to their place in uploads/.
      *
      * ## OPTIONS
      *
@@ -159,6 +159,9 @@ class Cli extends \WP_CLI_Command
     {
         $running = Database::getRunningOperation();
         $last    = Database::getLastOperation();
+
+        // translators: %1$s is the platform and its version (e.g. "WordPress 6.8"), %2$s the PHP version.
+        \WP_CLI::line(sprintf(__('Platform: %1$s · PHP %2$s', 'refaxination'), \Refaxination\Platform::label(), PHP_VERSION));
 
         if ($running) {
             $pct = $running->items_total > 0
@@ -243,7 +246,7 @@ class Cli extends \WP_CLI_Command
                 // translators: %1$s is the table name, %2$d is the number of rows removed.
                 \WP_CLI::line(sprintf(__('Truncated: %1$s (%2$d rows removed)', 'refaxination'), $table, $count));
             }
-            \WP_CLI::line(__('Moves table preserved (audit log).', 'refaxination'));
+            \WP_CLI::line(__('Moves and compressions tables preserved (audit log).', 'refaxination'));
         }
 
         Database::completeOperation($opId);

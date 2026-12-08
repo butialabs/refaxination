@@ -8,6 +8,8 @@ if (! defined('ABSPATH')) {
 
 global $wpdb;
 
+require_once REFAXINATION_DIR . 'admin/views/partials/helpers.php';
+
 $stats = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
     $wpdb->prepare(
         'SELECT status, COUNT(*) AS cnt, SUM(file_size) AS total_bytes FROM %i GROUP BY status',
@@ -19,16 +21,7 @@ $stats = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.Di
 $byStatus   = array_column($stats, null, 'status'); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 $grandTotal = array_sum(array_column($stats, 'cnt')); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 $grandBytes = array_sum(array_column($stats, 'total_bytes')); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
-$lastOp = \Refaxination\Database::getLastOperation(); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
-
-// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound
-function refaxination_human_bytes(int $bytes): string
-{
-    if ($bytes <= 0) return '0 B';
-    $units = ['B', 'KB', 'MB', 'GB', 'TB'];
-    $pow   = min((int) floor(log($bytes, 1024)), count($units) - 1);
-    return round($bytes / (1024 ** $pow), 2) . ' ' . $units[$pow];
-}
+$lastOp = \Refaxination\Database::getLastOperation(['scan_files', 'scan_refs', 'quarantine', 'restore', 'reset']); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 
 $statuses = [ // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
     'referenced'   => ['label' => __('Referenced', 'refaxination'),   'color' => '#4CAF50', 'desc' => __('Used in posts, pages or options', 'refaxination')],
@@ -37,6 +30,7 @@ $statuses = [ // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPr
     'moved'        => ['label' => __('Moved', 'refaxination'),        'color' => '#9E9E9E', 'desc' => __('Already sent to orphans/', 'refaxination')],
     'pending'      => ['label' => __('Pending', 'refaxination'),      'color' => '#2196F3', 'desc' => __('Waiting for reference scan', 'refaxination')],
 ];
+$lastOpTitle = __('Last cleanup operation', 'refaxination'); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 ?>
 
 <h2><?php esc_html_e('File summary', 'refaxination'); ?></h2>
@@ -61,35 +55,9 @@ $statuses = [ // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPr
     </div>
 </div>
 
-<?php if ($lastOp) : ?>
-<h2><?php esc_html_e('Last completed operation', 'refaxination'); ?></h2>
-<div class="rfx-info-grid">
-    <div class="rfx-info-box">
-        <dt><?php esc_html_e('Type', 'refaxination'); ?></dt>
-        <dd><code><?php echo esc_html($lastOp->operation_type); ?></code></dd>
-    </div>
-    <div class="rfx-info-box">
-        <dt><?php esc_html_e('Status', 'refaxination'); ?></dt>
-        <dd><?php echo esc_html($lastOp->status); ?></dd>
-    </div>
-    <div class="rfx-info-box">
-        <dt><?php esc_html_e('Duration', 'refaxination'); ?></dt>
-        <dd><?php echo $lastOp->duration_secs ? esc_html(gmdate('H:i:s', (int) $lastOp->duration_secs)) : '-'; ?></dd>
-    </div>
-    <div class="rfx-info-box">
-        <dt><?php esc_html_e('Processed', 'refaxination'); ?></dt>
-        <dd><?php echo number_format((int) $lastOp->items_processed); ?></dd>
-    </div>
-    <div class="rfx-info-box">
-        <dt><?php esc_html_e('Errors', 'refaxination'); ?></dt>
-        <dd><?php echo (int) $lastOp->items_error; ?></dd>
-    </div>
-    <div class="rfx-info-box">
-        <dt><?php esc_html_e('Completed at', 'refaxination'); ?></dt>
-        <dd><?php echo esc_html($lastOp->completed_at ?? '-'); ?></dd>
-    </div>
-</div>
-<?php endif; ?>
+<?php include REFAXINATION_DIR . 'admin/views/partials/last-operation.php'; ?>
+
+<?php include REFAXINATION_DIR . 'admin/views/partials/platform.php'; ?>
 
 <h2><?php esc_html_e('WP-CLI command builder', 'refaxination'); ?></h2>
 <p style="color:#555;font-size:13px;margin-bottom:0"><?php esc_html_e('Select a command, configure its options, and copy the result to your terminal. All actions run via SSH/WP-CLI, this interface is read-only.', 'refaxination'); ?></p>
@@ -98,12 +66,12 @@ $statuses = [ // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPr
 
     <div class="rfx-cmd-tabs" role="tablist">
         <button class="rfx-cmd-tab active" data-cmd="scan-files"  role="tab"><?php esc_html_e('Scan files', 'refaxination'); ?></button>
-        <button class="rfx-cmd-tab"        data-cmd="scan-refs"   role="tab"><?php esc_html_e('Scan references', 'refaxination'); ?></button>
-        <button class="rfx-cmd-tab"        data-cmd="quarantine"  role="tab"><?php esc_html_e('Quarantine', 'refaxination'); ?></button>
-        <button class="rfx-cmd-tab"        data-cmd="restore"     role="tab"><?php esc_html_e('Restore', 'refaxination'); ?></button>
-        <button class="rfx-cmd-tab"        data-cmd="report"      role="tab"><?php esc_html_e('Report', 'refaxination'); ?></button>
-        <button class="rfx-cmd-tab"        data-cmd="reset"       role="tab"><?php esc_html_e('Reset', 'refaxination'); ?></button>
-        <button class="rfx-cmd-tab"        data-cmd="status"      role="tab"><?php esc_html_e('Status', 'refaxination'); ?></button>
+        <button class="rfx-cmd-tab" data-cmd="scan-refs"   role="tab"><?php esc_html_e('Scan references', 'refaxination'); ?></button>
+        <button class="rfx-cmd-tab" data-cmd="quarantine"  role="tab"><?php esc_html_e('Quarantine', 'refaxination'); ?></button>
+        <button class="rfx-cmd-tab" data-cmd="restore"     role="tab"><?php esc_html_e('Restore', 'refaxination'); ?></button>
+        <button class="rfx-cmd-tab" data-cmd="report"      role="tab"><?php esc_html_e('Report', 'refaxination'); ?></button>
+        <button class="rfx-cmd-tab" data-cmd="reset"       role="tab"><?php esc_html_e('Reset', 'refaxination'); ?></button>
+        <button class="rfx-cmd-tab" data-cmd="status"      role="tab"><?php esc_html_e('Status', 'refaxination'); ?></button>
     </div>
 
     <div class="rfx-cmd-body">
@@ -132,7 +100,7 @@ $statuses = [ // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPr
                         echo wp_kses_post(__('Files inserted per database transaction. Smaller batches use less RAM; larger batches are faster. <strong>Default: 100.</strong> Use 50 or less on low-memory servers.', 'refaxination'));
                         ?>
                     </p>
-                    <div class="rfx-option-input-row" id="sf-batch-row" style="display:none">
+                    <div class="rfx-option-input-row" id="sf-batch-row">
                         <label for="sf-batch-val"><?php esc_html_e('Files per batch:', 'refaxination'); ?></label>
                         <input type="number" id="sf-batch-val" value="100" min="1" max="1000">
                     </div>
@@ -519,17 +487,4 @@ $statuses = [ // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPr
             </div>
         </div>
 
-        <div class="rfx-output-wrap">
-            <div class="rfx-output-label"><?php esc_html_e('Generated command', 'refaxination'); ?></div>
-            <div class="rfx-output-row">
-                <div class="rfx-output-cmd" id="rfx-generated-cmd">wp refaxination scan files</div>
-                <button class="rfx-copy-btn" id="rfx-copy-btn" type="button">
-                    <span id="rfx-copy-icon">&#x2398;</span>
-                    <span id="rfx-copy-label"><?php esc_html_e('Copy', 'refaxination'); ?></span>
-                </button>
-            </div>
-            <p class="rfx-output-note" id="rfx-output-note"></p>
-        </div>
-
-    </div><!-- .rfx-cmd-body -->
-</div><!-- .rfx-cli-gen -->
+<?php include REFAXINATION_DIR . 'admin/views/partials/builder-output.php'; ?>

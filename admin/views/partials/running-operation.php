@@ -6,7 +6,6 @@ if (! defined('ABSPATH')) {
     exit;
 }
 
-// $running must be set by the caller (Admin::renderPage)
 if (empty($running)) {
     return;
 }

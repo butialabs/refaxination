@@ -77,7 +77,7 @@ class PostContentScanner implements ScannerInterface
                 $postId  = (int) $post['ID'];
                 $content = $post['post_content'];
 
-                // Match any host + uploads path to capture cross-domain URLs (e.g. production imports)
+                // Any host, so URLs imported from another domain still match.
                 preg_match_all(
                     '~https?://[^/\s\'"<>]+' . preg_quote($uploadsPath, '~') . '([^\s\'"<>\)\\\\]+)~i',
                     $content,
@@ -104,7 +104,7 @@ class PostContentScanner implements ScannerInterface
                     $inserted++;
                 }
 
-                // Gutenberg block attachment IDs: {"id":NNN}
+                // Block attachment IDs: {"id":123}
                 preg_match_all('/"id"\s*:\s*(\d+)/', $content, $blockMatches);
 
                 foreach (array_unique($blockMatches[1]) as $blockId) {

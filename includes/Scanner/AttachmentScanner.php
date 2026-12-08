@@ -7,10 +7,7 @@ namespace Refaxination\Scanner;
 use Refaxination\Database;
 use Refaxination\Enum\SourceType;
 
-/**
- * Vincula arquivos a posts do tipo attachment via _wp_attached_file.
- * Deve ser o PRIMEIRO scanner a rodar pois popula attachment_id em refaxination_files.
- */
+// Must run first: it fills attachment_id.
 class AttachmentScanner implements ScannerInterface
 {
     public function getSourceType(): SourceType
@@ -33,7 +30,6 @@ class AttachmentScanner implements ScannerInterface
 
         $inserted   = 0;
 
-        // Build an index of relative_path => file_id from the batch
         $pathIndex = [];
         foreach ($fileBatch as $file) {
             $pathIndex[$file['relative_path']] = (int) $file['id'];
@@ -41,7 +37,6 @@ class AttachmentScanner implements ScannerInterface
 
         $paths = array_keys($pathIndex);
 
-        // Fetch matching attachments via _wp_attached_file postmeta
         $placeholders = implode(',', array_fill(0, count($paths), '%s'));
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
         $rows = $wpdb->get_results(
@@ -67,11 +62,9 @@ class AttachmentScanner implements ScannerInterface
 
             $fileId = $pathIndex[$path];
 
-            // Update attachment_id on the files table
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
             $wpdb->update(Database::filesTable(), ['attachment_id' => $attachmentId], ['id' => $fileId]);
 
-            // Insert reference
             $wpdb->query($wpdb->prepare( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
                 'INSERT IGNORE INTO %i (file_id, source_type, source_id, meta_key, context) VALUES (%d, %s, %d, %s, %s)',
                 Database::refsTable(),
@@ -86,16 +79,12 @@ class AttachmentScanner implements ScannerInterface
             unset($pathIndex[$path]);
         }
 
-        // Second pass: confirm thumbnails via _wp_attachment_metadata
+        // Catches thumbnails that don't follow the -WxH naming.
         $this->confirmMetaThumbnails();
 
         return $inserted;
     }
 
-    /**
-     * Reads _wp_attachment_metadata to confirm thumbnails that WP registered.
-     * This catches thumbnails that don't follow the WxH naming pattern.
-     */
     private function confirmMetaThumbnails(): void
     {
         global $wpdb;

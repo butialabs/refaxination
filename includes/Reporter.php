@@ -124,12 +124,57 @@ class Reporter
             default => $this->outputTable($rows, ['status', 'total', 'size']),
         };
 
+        $this->printCompressionSummary($format);
+
         $lastOp = Database::getLastOperation();
         if ($lastOp) {
             \WP_CLI::line('');
             // translators: %s is the datetime string of the last completed scan operation.
             \WP_CLI::line( sprintf( __( 'Last scan: %s', 'refaxination' ), $lastOp->completed_at ?? '-' ) );
         }
+    }
+
+    private function printCompressionSummary(string $format): void
+    {
+        global $wpdb;
+
+        if ($format !== 'table') {
+            return;
+        }
+
+        $rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            $wpdb->prepare(
+                'SELECT mime_type, COUNT(*) AS files,
+                        SUM(original_size) AS original_bytes, SUM(original_size - compressed_size) AS saved_bytes
+                 FROM %i
+                 WHERE restored_at IS NULL AND id IN (SELECT MAX(id) FROM %i WHERE is_dry_run = 0 GROUP BY file_id)
+                 GROUP BY mime_type
+                 ORDER BY saved_bytes DESC',
+                Database::compressionsTable(),
+                Database::compressionsTable()
+            ),
+            ARRAY_A
+        );
+
+        if ($rows === []) {
+            return;
+        }
+
+        $rows = array_map(function (array $row): array {
+            $original = (int) $row['original_bytes'];
+            $saved    = (int) $row['saved_bytes'];
+
+            return [
+                'type'   => $row['mime_type'],
+                'files'  => number_format((int) $row['files']),
+                'saved'  => $this->humanBytes($saved),
+                'saving' => $original > 0 ? round($saved / $original * 100, 1) . '%' : '-',
+            ];
+        }, $rows);
+
+        \WP_CLI::line('');
+        \WP_CLI::line(__('Compression savings:', 'refaxination'));
+        $this->outputTable($rows, ['type', 'files', 'saved', 'saving']);
     }
 
     private function outputTable(array $rows, array $columns): void

@@ -130,7 +130,6 @@ class OptionsScanner implements ScannerInterface
         $found = [];
 
         if (is_string($value)) {
-            // Match any scheme+host combination followed by the uploads path
             preg_match_all(
                 '~https?://[^/\s\'"<>]+' . preg_quote($uploadsPath, '~') . '([^\s\'"<>\)\\\\]+)~i',
                 $value,
@@ -150,7 +149,8 @@ class OptionsScanner implements ScannerInterface
             return array_unique($found);
         }
 
-        if (is_array($value) && array_is_list($value)) {
+        // array_is_list() without the Plugin Check WP 6.5 warning.
+        if (is_array($value) && array_values($value) === $value) {
             foreach ($value as $item) {
                 $found = [...$found, ...$this->extractRefs($item, $uploadsPath, $pathIndex, $idIndex, $depth + 1)];
             }

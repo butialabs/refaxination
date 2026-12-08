@@ -31,6 +31,7 @@ class Refaxination
         if (defined('WP_CLI') && WP_CLI) {
             \WP_CLI::add_command('refaxination', Cli\Cli::class);
             \WP_CLI::add_command('refaxination scan', Cli\ScanCommand::class);
+            \WP_CLI::add_command('refaxination compress', Cli\CompressCommand::class);
         }
     }
 

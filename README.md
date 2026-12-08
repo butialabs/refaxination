@@ -1,59 +1,95 @@
 # Refaxination
 
-Audits and manages orphaned files in the WordPress Uploads folder.
+Finds orphaned files in the WordPress uploads folder and compresses the images that are still in use.
 
 ## Description
 
-Refaxination scans `wp-content/uploads` and cross-references every file against the database.
-Attachments, post content, post meta, options, and third-party plugins, to identify files that are no longer referenced anywhere.
+Refaxination indexes `wp-content/uploads` and looks up every file in the database: attachments, post content, post meta, options and a few third-party plugins. Files that nothing references are marked as orphans and can be moved to a quarantine folder.
 
-**All operations run via WP-CLI** to avoid HTTP timeouts on large sites.
-The admin dashboard provides a read-only view of scan results and operation history.
+Everything runs through WP-CLI, so large sites don't hit HTTP timeouts. The admin screen only shows results and history, and builds the commands for you.
 
 ## Requirements
 
-- PHP 8.1+
-- WordPress 6.0+ or ClassicPress
-- WP-CLI (for scan and report commands)
+- PHP 8.2+
+- WordPress 6.2+ or ClassicPress 2.0+ (ClassicPress 2 is built on WordPress 6.2)
+- WP-CLI
 
-## WP-CLI Commands
+## WP-CLI commands
 
 ```bash
-# Scan the filesystem
+# Index the files
 wp refaxination scan files
 wp refaxination scan files --batch=100
 
-# Scan the database for references
+# Find references in the database
 wp refaxination scan refs
 wp refaxination scan refs --batch=100
 
-# Generate a report
+# Report
 wp refaxination report
 wp refaxination report --format=json
 wp refaxination report --format=csv
+
+# Compress images in place
+wp refaxination compress engines
+wp refaxination compress run --dry-run
+wp refaxination compress run --status=referenced,library_only --quality=90
+wp refaxination compress restore --all
+wp refaxination compress purge-quarantine --older-than=30
 ```
 
-## Database Tables
+## Image compression
+
+`wp refaxination compress run` never changes the format or the file name: a JPEG stays a JPEG, a PNG stays a PNG, a GIF stays a GIF and a WebP stays a WebP.
+
+PNG, GIF and lossless WebP are re-encoded without loss, and the decoded pixels must match the original. JPEG keeps the quality it was saved with (read from its quantisation tables) and its chroma subsampling, up to `--quality` (default 90). Lossy WebP is saved at `--quality`.
+
+EXIF, XMP, IPTC, ICC and text metadata are copied back byte for byte. A file is replaced only if it shrinks by at least `--min-saving` percent (default 1), and the original stays in quarantine in `uploads/refaxination-originals/`, where `compress restore` can bring it back.
+
+By default only images in use (`referenced`, `library_only`) are processed. `--status` changes that. Files in the cleanup quarantine (`moved`) are never touched.
+
+Each file goes to the first engine that can handle it:
+
+| Engine | Requirement | Handles |
+|--------|-------------|---------|
+| libvips | `php-vips` (`jcupitt/vips`) with PHP FFI, installed by the site | JPEG, PNG without palette, WebP. Never GIF, because it re-quantises the palette. |
+| Imagick | `imagick` extension | JPEG, PNG, GIF (animated too), WebP |
+| GD | `gd` extension | 4:2:0 JPEG, 8-bit PNG without alpha, static GIF, WebP without alpha |
+
+Files no available engine can process without loss (APNG, animated WebP, CMYK JPEG, 16-bit PNG when only GD is present) are skipped and listed at the end of the run.
+
+## Database tables
 
 | Table | Purpose |
 |-------|---------|
-| `wp_refaxination_files` | Indexed file entries with status and MIME type |
-| `wp_refaxination_references` | Cross-reference tracking (file ↔ source) |
+| `wp_refaxination_files` | Indexed files with status and MIME type |
+| `wp_refaxination_references` | Where each file is referenced |
 | `wp_refaxination_operations` | Operation history and progress |
-| `wp_refaxination_moves` | Audit log of all file moves (preserved on uninstall) |
+| `wp_refaxination_moves` | Log of quarantine moves, kept on uninstall |
+| `wp_refaxination_compressions` | Log of compressions and their quarantined originals, kept on uninstall |
 
 ## Scanners
 
-- WordPress Attachments
-- Post Content
-- Post Meta
-- WordPress Options
+- WordPress attachments
+- Post content
+- Post meta
+- WordPress options
 - ACF (Advanced Custom Fields)
 - Yoast SEO
 - The SEO Framework
 - SSP (Seriously Simple Podcasting)
 
 ## Changelog
+
+### 1.1.0
+
+* Image compression: `wp refaxination compress run|restore|engines|purge-quarantine`. Same format and file name, metadata kept byte for byte, lossless PNG/GIF/WebP with pixel checks, JPEG at its original quality.
+* libvips (php-vips with FFI), Imagick and GD engines, chosen per file
+* Originals kept in quarantine in `uploads/refaxination-originals/`
+* Admin split into Cleanup and Compression tabs, each with its own summary and command builder
+* ClassicPress 2.x support (minimum WordPress lowered to 6.2, admin works without the block editor scripts)
+* Fix: the file scan now skips `refaxination-orphans/` and `refaxination-originals/`
+* Fix: operation duration no longer includes the site timezone offset
 
 ### 1.0.1
 

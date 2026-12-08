@@ -39,15 +39,20 @@ class Admin
             REFAXINATION_VERSION,
         );
 
+        // ClassicPress may not register wp-i18n; the script then shows untranslated strings.
+        $hasI18n = wp_script_is('wp-i18n', 'registered');
+
         wp_enqueue_script(
             'refaxination-admin',
             REFAXINATION_URL . 'admin/assets/refaxination.js',
-            ['wp-i18n'],
+            $hasI18n ? ['wp-i18n'] : [],
             REFAXINATION_VERSION,
             true,
         );
 
-        wp_set_script_translations('refaxination-admin', 'refaxination', REFAXINATION_DIR . 'languages/');
+        if ($hasI18n) {
+            wp_set_script_translations('refaxination-admin', 'refaxination', REFAXINATION_DIR . 'languages/');
+        }
 
         wp_localize_script('refaxination-admin', 'refaxinationAdmin', [
             'nonce'   => wp_create_nonce('refaxination_status_poll'),
@@ -64,9 +69,10 @@ class Admin
         $tab = sanitize_key($_GET['tab'] ?? 'dashboard'); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only tab selection, no state changes
 
         $tabs = [
-            'dashboard'  => __('Dashboard', 'refaxination'),
-            'files'      => __('Files', 'refaxination'),
-            'operations' => __('Operations', 'refaxination'),
+            'dashboard'   => __('Cleanup', 'refaxination'),
+            'compression' => __('Compression', 'refaxination'),
+            'files'       => __('Files', 'refaxination'),
+            'operations'  => __('Operations', 'refaxination'),
         ];
 
         if (! array_key_exists($tab, $tabs)) {
@@ -81,7 +87,6 @@ class Admin
 
         include REFAXINATION_DIR . 'admin/views/partials/running-operation.php';
 
-        // Tab navigation
         echo '<nav class="nav-tab-wrapper">';
         foreach ($tabs as $tabKey => $tabLabel) {
             $url    = add_query_arg(['page' => 'refaxination', 'tab' => $tabKey], admin_url('tools.php'));
@@ -123,7 +128,6 @@ class Admin
         $total     = (int) $op->items_total;
         $pct       = $total > 0 ? round($processed / $total * 100, 1) : 0;
 
-        // Infer current phase for scan_files (no schema change needed)
         $phase = 'running';
         if ($op->operation_type === 'scan_files') {
             if ($total === 0) {

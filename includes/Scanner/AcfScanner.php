@@ -7,11 +7,6 @@ namespace Refaxination\Scanner;
 use Refaxination\Database;
 use Refaxination\Enum\SourceType;
 
-/**
- * Advanced Custom Fields scanner.
- * Discovers which postmeta keys are image/file/gallery fields by reading acf-field posts,
- * then scans postmeta for those keys.
- */
 class AcfScanner implements ScannerInterface
 {
     public function getSourceType(): SourceType
@@ -65,9 +60,6 @@ class AcfScanner implements ScannerInterface
         return $inserted;
     }
 
-    /**
-     * @return array<int, array{name: string, key: string, type: string}>
-     */
     private function discoverMediaFields(): array
     {
         global $wpdb;
@@ -88,7 +80,7 @@ class AcfScanner implements ScannerInterface
                 $config = maybe_unserialize($field['field_config']);
 
                 if (! is_array($config)) {
-                    // Try JSON (ACF Pro 6.x stores as JSON in some cases)
+                    // ACF Pro 6 sometimes stores JSON.
                     $config = json_decode($field['field_config'], associative: true);
                 }
             } catch (\Throwable) {
@@ -117,7 +109,6 @@ class AcfScanner implements ScannerInterface
 
         $inserted  = 0;
 
-        // ACF stores image/file fields as attachment ID in postmeta
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         $rows = $wpdb->get_results(
             $wpdb->prepare(
@@ -181,7 +172,8 @@ class AcfScanner implements ScannerInterface
                 continue;
             }
 
-            if (! is_array($ids) || ! array_is_list($ids)) {
+            // array_is_list() without the Plugin Check WP 6.5 warning.
+            if (! is_array($ids) || array_values($ids) !== $ids) {
                 continue;
             }
 

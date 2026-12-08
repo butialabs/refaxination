@@ -7,11 +7,6 @@ namespace Refaxination\Scanner;
 use Refaxination\Database;
 use Refaxination\Enum\SourceType;
 
-/**
- * The SEO Framework (autodescription) scanner.
- * Keys: _social_image_id (postmeta), social_image_id (termmeta),
- *       homepage_social_image_id inside autodescription-site-settings option.
- */
 class SeoFrameworkScanner implements ScannerInterface
 {
     public function getSourceType(): SourceType

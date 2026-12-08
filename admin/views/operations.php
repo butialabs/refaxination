@@ -69,7 +69,13 @@ function refaxination_duration_str(?int $secs): string
             </span>
             <?php endif; ?>
         </td>
-        <td data-label="Processed"><?php echo number_format((int) $op['items_processed']); ?></td>
+        <td data-label="Processed">
+            <?php echo number_format((int) $op['items_processed']); ?>
+            <?php if ((int) $op['items_skipped'] > 0) : ?>
+                <?php // translators: %s is the number of skipped items. ?>
+                <br><small><?php echo esc_html(sprintf(__('%s skipped', 'refaxination'), number_format((int) $op['items_skipped']))); ?></small>
+            <?php endif; ?>
+        </td>
         <td data-label="Total"><?php echo $op['items_total'] > 0 ? number_format((int) $op['items_total']) : '?'; ?></td>
         <td data-label="Errors">
             <?php if ((int) $op['items_error'] > 0) : ?>
@@ -94,6 +100,11 @@ function refaxination_duration_str(?int $secs): string
                 if (! empty($options['include_library_only'])) $flags[] = 'include-wp-only'; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
                 if (! empty($options['resume']))          $flags[] = 'resume'; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
                 if (! empty($options['sources']))         $flags[] = implode(',', (array) $options['sources']); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
+                if (! empty($options['statuses']))        $flags[] = 'status=' . implode(',', (array) $options['statuses']); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
+                if (! empty($options['engine']))          $flags[] = 'engine=' . $options['engine']; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
+                if (! empty($options['quality']))         $flags[] = 'quality=' . (int) $options['quality']; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
+                if (isset($options['min_saving']))        $flags[] = 'min-saving=' . (float) $options['min_saving'] . '%'; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
+                if (! empty($options['force']))           $flags[] = 'force'; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
             ?>
                 <small><?php echo esc_html(implode(' · ', $flags)); ?></small>
             <?php endif; ?>

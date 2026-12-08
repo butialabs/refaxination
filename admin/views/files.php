@@ -78,7 +78,6 @@ $rows = $wpdb->get_results( // phpcs:ignore WordPress.NamingConventions.PrefixAl
 
 $totalPages = (int) ceil($total / $perPage); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 
-// Batch-load references and thumbnails for files on this page (avoids N+1)
 $refsByFile        = []; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 $thumbnailsByParent = []; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 $fileIds           = array_column($rows ?? [], 'id'); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound

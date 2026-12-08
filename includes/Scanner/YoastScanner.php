@@ -7,12 +7,6 @@ namespace Refaxination\Scanner;
 use Refaxination\Database;
 use Refaxination\Enum\SourceType;
 
-/**
- * Yoast SEO scanner.
- * Postmeta: _yoast_wpseo_opengraph-image-id, _yoast_wpseo_twitter-image-id (+ URL variants)
- * Termmeta: wpseo_opengraph-image-id, wpseo_opengraph-image (URL)
- * Options: wpseo_social -> og_default_image_id, og_default_image
- */
 class YoastScanner implements ScannerInterface
 {
     public function getSourceType(): SourceType
