@@ -37,7 +37,7 @@ class Refaxination
 
     public function loadTextdomain(): void
     {
-        load_plugin_textdomain(
+        load_plugin_textdomain( // phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound
             'refaxination',
             false,
             dirname(plugin_basename(REFAXINATION_DIR . 'refaxination.php')) . '/languages'

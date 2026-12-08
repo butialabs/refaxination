@@ -6,7 +6,6 @@
  * Description:       Audits and manages orphaned files in Uploads and compresses images without changing format or removing metadata. Works on WordPress and ClassicPress. All operations via WP-CLI.
  * Version:           1.1.0
  * Requires at least: 6.2
- * Tested up to:      7.0
  * Requires PHP:      8.2
  * Author:            Butiá Labs
  * Author URI:        https://butialabs.com
