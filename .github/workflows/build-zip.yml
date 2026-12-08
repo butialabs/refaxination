@@ -2,16 +2,18 @@ name: Build Release Zip
 
 on:
   push:
-    tags:
-      - '*'
+    tags: ['[0-9]+.[0-9]+.[0-9]+', 'v[0-9]+.[0-9]+.[0-9]+']
   workflow_dispatch:
 
 jobs:
+  ci:
+    uses: ./.github/workflows/php-lint.yml
   build:
+    needs: ci
     name: Build Zip
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Build
         run: composer install --no-dev --optimize-autoloader

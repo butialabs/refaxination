@@ -1,7 +1,9 @@
 name: PHP Lint
 
 on:
+  workflow_call:
   push:
+    branches: ['**']
   pull_request:
 
 jobs:
@@ -10,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -21,3 +23,31 @@ jobs:
 
       - name: Lint PHP files
         run: find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
+
+  smoke:
+    name: Activate plugin on WordPress
+    runs-on: ubuntu-24.04
+    services:
+      db:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: ci
+          MARIADB_DATABASE: wp
+        ports: ['3306:3306']
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: wp-cli, composer
+      - name: Install and activate plugin
+        run: |
+          if [[ -f composer.json ]]; then composer install --no-dev --no-interaction; fi
+          wp core download --path="$RUNNER_TEMP/wp"
+          cd "$RUNNER_TEMP/wp"
+          wp config create --dbname=wp --dbuser=root --dbpass=ci --dbhost=127.0.0.1
+          wp core install --url=http://localhost --title=CI --admin_user=ci --admin_password=ci-test-pass --admin_email=ci@example.org --skip-email
+          ln -s "$GITHUB_WORKSPACE" wp-content/plugins/refaxination
+          wp plugin activate refaxination
+          wp plugin is-active refaxination
