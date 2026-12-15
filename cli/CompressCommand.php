@@ -18,6 +18,7 @@ class CompressCommand extends \WP_CLI_Command
      * Compress indexed images, keeping format and metadata.
      *
      * PNG, GIF and lossless WebP stay lossless. JPEG keeps its own quality, up to --quality.
+     * With --max-width and/or --max-height, larger main images are scaled down keeping their aspect ratio.
      * A file is only replaced when it gets smaller; the original stays in quarantine in uploads/refaxination-originals/.
      *
      * ## OPTIONS
@@ -35,7 +36,13 @@ class CompressCommand extends \WP_CLI_Command
      * ---
      *
      * [--quality=<n>]
-     * : Maximum JPEG and lossy WebP quality (1-100). Default: 90.
+     * : Maximum JPEG and lossy WebP quality (1-100). Default: 100.
+     *
+     * [--max-width=<px>]
+     * : Maximum width of the main image file. Larger images are scaled down keeping the aspect ratio. Thumbnails are never resized.
+     *
+     * [--max-height=<px>]
+     * : Maximum height of the main image file. Larger images are scaled down keeping the aspect ratio. Thumbnails are never resized.
      *
      * [--min-saving=<percent>]
      * : Minimum size reduction, in percent. Default: 1.
@@ -60,6 +67,7 @@ class CompressCommand extends \WP_CLI_Command
      *     wp refaxination compress run --dry-run
      *     wp refaxination compress run --status=referenced --quality=85
      *     wp refaxination compress run --engine=imagick --batch=20 --yes
+     *     wp refaxination compress run --max-width=2000 --max-height=2000 --dry-run
      *
      * @when after_wp_load
      */
@@ -70,7 +78,9 @@ class CompressCommand extends \WP_CLI_Command
 
         $statuses  = $this->parseStatuses($assoc_args['status'] ?? null);
         $engine    = $assoc_args['engine'] ?? null;
-        $quality   = (int) ($assoc_args['quality'] ?? 90);
+        $quality   = (int) ($assoc_args['quality'] ?? 100);
+        $maxWidth  = $this->parseDimension($assoc_args, 'max-width');
+        $maxHeight = $this->parseDimension($assoc_args, 'max-height');
         $minSaving = (float) ($assoc_args['min-saving'] ?? 1);
         $batch     = max(1, (int) ($assoc_args['batch'] ?? 50));
         $dryRun    = isset($assoc_args['dry-run']);
@@ -116,6 +126,8 @@ class CompressCommand extends \WP_CLI_Command
             resume:     $resume,
             force:      $force,
             engineName: $engine,
+            maxWidth:   $maxWidth,
+            maxHeight:  $maxHeight,
         );
     }
 
@@ -233,6 +245,22 @@ class CompressCommand extends \WP_CLI_Command
             : __('%1$s originals deleted from the quarantine (%2$s).', 'refaxination');
 
         \WP_CLI::success(sprintf($message, number_format($result['files']), size_format($result['bytes'], 2) ?: '0 B'));
+    }
+
+    private function parseDimension(array $assoc_args, string $key): ?int
+    {
+        if (! isset($assoc_args[$key])) {
+            return null;
+        }
+
+        $value = trim((string) $assoc_args[$key]);
+
+        if (! ctype_digit($value) || (int) $value < 1) {
+            // translators: %s is the option name, e.g. --max-width.
+            \WP_CLI::error(sprintf(__('--%s must be a positive whole number of pixels.', 'refaxination'), $key));
+        }
+
+        return (int) $value;
     }
 
     private function parseStatuses(?string $value): array

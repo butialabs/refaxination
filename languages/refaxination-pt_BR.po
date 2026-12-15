@@ -46,7 +46,7 @@ msgstr "Arquivos"
 msgid "Operations"
 msgstr "Operações"
 
-#: admin/views/compression.php:265
+#: admin/views/compression.php:287
 #: admin/views/dashboard.php:27
 #: admin/views/files.php:154
 #: includes/Enum/FileStatus.php:19
@@ -57,7 +57,7 @@ msgstr "Referenciado"
 msgid "Used in posts, pages or options"
 msgstr "Usado em posts, páginas ou opções"
 
-#: admin/views/compression.php:266
+#: admin/views/compression.php:288
 #: admin/views/dashboard.php:28
 #: admin/views/files.php:154
 #: includes/Enum/FileStatus.php:20
@@ -68,7 +68,7 @@ msgstr "Apenas na Biblioteca"
 msgid "In the Media Library but not referenced in content"
 msgstr "Na Biblioteca de Mídia mas não referenciado no conteúdo"
 
-#: admin/views/compression.php:268
+#: admin/views/compression.php:290
 #: admin/views/dashboard.php:29
 #: admin/views/files.php:154
 #: includes/Enum/FileStatus.php:21
@@ -89,7 +89,7 @@ msgstr "Movido"
 msgid "Already sent to orphans/"
 msgstr "Já enviado para orphans/"
 
-#: admin/views/compression.php:267
+#: admin/views/compression.php:289
 #: admin/views/dashboard.php:31
 #: admin/views/files.php:154
 #: includes/Enum/FileStatus.php:18
@@ -182,7 +182,7 @@ msgstr "Relatório"
 msgid "Reset"
 msgstr "Resetar"
 
-#: admin/views/compression.php:206
+#: admin/views/compression.php:228
 #: admin/views/dashboard.php:93
 #: admin/views/dashboard.php:161
 #: admin/views/dashboard.php:265
@@ -194,7 +194,7 @@ msgstr "Tamanho do lote"
 msgid "Files inserted per database transaction. Smaller batches use less RAM; larger batches are faster. <strong>Default: 100.</strong> Use 50 or less on low-memory servers."
 msgstr "Arquivos inseridos por transação no banco de dados. Lotes menores usam menos RAM; lotes maiores são mais rápidos. <strong>Padrão: 100.</strong> Use 50 ou menos em servidores com pouca memória."
 
-#: admin/views/compression.php:217
+#: admin/views/compression.php:239
 #: admin/views/dashboard.php:104
 #: admin/views/dashboard.php:172
 #: admin/views/dashboard.php:276
@@ -318,8 +318,8 @@ msgid "Moves files classified as <strong>orphans</strong> from <code>uploads/</c
 msgstr "Move os arquivos classificados como <strong>órfãos</strong> de <code>uploads/</code> para <code>wp-content/orphans/</code>, preservando a estrutura de pastas."
 
 #: admin/views/compression.php:130
-#: admin/views/compression.php:330
-#: admin/views/compression.php:374
+#: admin/views/compression.php:352
+#: admin/views/compression.php:396
 #: admin/views/dashboard.php:249
 #: admin/views/dashboard.php:353
 msgid "Dry run"
@@ -353,7 +353,7 @@ msgstr "⚠️ Arquivos da Biblioteca de Mídia não referenciados no conteúdo 
 msgid "Reverses quarantine by moving files back from <code>orphans/</code> to their original paths in <code>uploads/</code>. Source and destination paths are read from the audit log, no information is lost."
 msgstr "Reverte a quarentena movendo os arquivos de volta de <code>orphans/</code> para seus caminhos originais em <code>uploads/</code>. Os caminhos de origem e destino são lidos do log de auditoria; nenhuma informação é perdida."
 
-#: admin/views/compression.php:297
+#: admin/views/compression.php:319
 #: admin/views/dashboard.php:317
 msgid "Restore all"
 msgstr "Restaurar tudo"
@@ -363,7 +363,7 @@ msgstr "Restaurar tudo"
 msgid "Restores all files with status <code>moved</code> back to their original locations. Incompatible with <code>--file-id</code>."
 msgstr "Restaura todos os arquivos com status <code>moved</code> para seus locais originais. Incompatível com <code>--file-id</code>."
 
-#: admin/views/compression.php:310
+#: admin/views/compression.php:332
 #: admin/views/dashboard.php:333
 msgid "Specific file"
 msgstr "Arquivo específico"
@@ -373,7 +373,7 @@ msgstr "Arquivo específico"
 msgid "Restores a single file by its <code>refaxination_files</code> ID. Useful when a specific file was moved by mistake. Incompatible with <code>--all</code>."
 msgstr "Restaura um único arquivo pelo seu ID em <code>refaxination_files</code>. Útil quando um arquivo específico foi movido por engano. Incompatível com <code>--all</code>."
 
-#: admin/views/compression.php:321
+#: admin/views/compression.php:343
 #: admin/views/dashboard.php:344
 msgid "File ID:"
 msgstr "ID do arquivo:"
@@ -428,7 +428,7 @@ msgstr "Dropa e recria todas as tabelas do plugin, incluindo a tabela de movimen
 msgid "⚠️ The entire quarantine move history will be deleted."
 msgstr "⚠️ Todo o histórico de movimentações de quarentena será excluído."
 
-#: admin/views/compression.php:404
+#: admin/views/compression.php:426
 #: admin/views/dashboard.php:463
 msgid "Skip confirmation"
 msgstr "Pular confirmação"
@@ -442,7 +442,7 @@ msgstr "Por padrão, o comando solicita confirmação interativa no terminal. Us
 msgid "Shows the currently running operation (if any) and a summary of the last completed operation, including processed file count, errors, and duration. Useful for monitoring long scans from another terminal."
 msgstr "Mostra a operação em execução (se houver) e um resumo da última operação concluída, incluindo a contagem de arquivos processados, erros e duração. Útil para monitorar varreduras longas a partir de outro terminal."
 
-#: admin/views/compression.php:349
+#: admin/views/compression.php:371
 #: admin/views/dashboard.php:485
 msgid "No options available, this command takes no arguments."
 msgstr "Nenhuma opção disponível, este comando não aceita argumentos."
@@ -452,7 +452,7 @@ msgid "Generated command"
 msgstr "Comando gerado"
 
 #: admin/views/partials/builder-output.php:15
-#: admin/assets/refaxination.js:415
+#: admin/assets/refaxination.js:422
 msgid "Copy"
 msgstr "Copiar"
 
@@ -682,15 +682,15 @@ msgstr "%1$d miniaturas vinculadas a %2$d imagens pai."
 msgid "No files to quarantine."
 msgstr "Nenhum arquivo para quarentena."
 
-#: includes/Compression/ImageCompressor.php:100
+#: includes/Compression/ImageCompressor.php:104
 #: includes/QuarantineManager.php:55
 msgid "[DRY RUN] "
 msgstr "[SIMULAÇÃO] "
 
 #. translators: %1$s is the relative file path, %2$s the error message.
 #. translators: %1$s is the relative file path that failed; %2$s is the error message.
-#: includes/Compression/ImageCompressor.php:151
-#: includes/Compression/ImageCompressor.php:393
+#: includes/Compression/ImageCompressor.php:155
+#: includes/Compression/ImageCompressor.php:412
 #: includes/QuarantineManager.php:143
 #, php-format
 msgid "Failed: %1$s - %2$s"
@@ -777,67 +777,62 @@ msgstr "Comprime para um arquivo temporário e lista a economia de cada imagem <
 msgid "Maximum JPEG quality"
 msgstr "Qualidade máxima do JPEG"
 
-#. translators: HTML tag <strong> must be preserved
-#: admin/views/compression.php:153
-msgid "Upper limit for JPEG and lossy WebP. Images saved at a lower quality keep their own quality, so they never get worse than they are. <strong>Default: 90.</strong>"
-msgstr "Limite para JPEG e WebP com perda. Imagens salvas com qualidade menor mantêm a própria qualidade, então nunca pioram. <strong>Padrão: 90.</strong>"
-
 #: admin/views/compression.php:157
 msgid "Quality:"
 msgstr "Qualidade:"
 
-#: admin/views/compression.php:166
+#: admin/views/compression.php:188
 msgid "Force engine"
 msgstr "Forçar motor"
 
-#: admin/views/compression.php:171
+#: admin/views/compression.php:193
 msgid "Uses only the chosen engine instead of the automatic choice."
 msgstr "Usa só o motor escolhido, em vez da escolha automática."
 
-#: admin/views/compression.php:186
+#: admin/views/compression.php:208
 msgid "Minimum saving"
 msgstr "Economia mínima"
 
 #. translators: HTML tag <strong> must be preserved
-#: admin/views/compression.php:193
+#: admin/views/compression.php:215
 msgid "A file is only replaced when it shrinks by at least this percentage. <strong>Default: 1.</strong>"
 msgstr "O arquivo só é substituído quando diminui pelo menos esta porcentagem. <strong>Padrão: 1.</strong>"
 
-#: admin/views/compression.php:197
+#: admin/views/compression.php:219
 msgid "Percent:"
 msgstr "Porcentagem:"
 
 #. translators: HTML tag <strong> must be preserved
-#: admin/views/compression.php:213
+#: admin/views/compression.php:235
 msgid "Images processed between progress saves. <strong>Default: 50.</strong>"
 msgstr "Imagens processadas entre cada gravação do progresso. <strong>Padrão: 50.</strong>"
 
-#: admin/views/compression.php:226
+#: admin/views/compression.php:248
 msgid "Resume interrupted compression"
 msgstr "Retomar compressão interrompida"
 
-#: admin/views/compression.php:231
+#: admin/views/compression.php:253
 msgid "Continues after the last image processed by an interrupted run. Images already compressed are always skipped anyway."
 msgstr "Continua depois da última imagem processada por uma execução interrompida. Imagens já comprimidas são sempre puladas de qualquer forma."
 
-#: admin/views/compression.php:239
+#: admin/views/compression.php:261
 msgid "Recompress"
 msgstr "Recomprimir"
 
-#: admin/views/compression.php:252
+#: admin/views/compression.php:274
 msgid "File statuses"
 msgstr "Status dos arquivos"
 
-#: admin/views/compression.php:302
+#: admin/views/compression.php:324
 msgid "Restores every compressed image."
 msgstr "Restaura todas as imagens comprimidas."
 
 #. translators: HTML tag <code> must be preserved
-#: admin/views/compression.php:317
+#: admin/views/compression.php:339
 msgid "Restores a single image by its <code>refaxination_files</code> ID."
 msgstr "Restaura uma única imagem pelo ID em <code>refaxination_files</code>."
 
-#: admin/views/compression.php:335
+#: admin/views/compression.php:357
 msgid "Lists what would be restored without touching any file."
 msgstr "Lista o que seria restaurado sem mexer em nenhum arquivo."
 
@@ -857,78 +852,78 @@ msgstr "%s pulados"
 msgid "Moves and compressions tables preserved (audit log)."
 msgstr "Tabelas de movimentações e compressões preservadas (log de auditoria)."
 
-#: cli/CompressCommand.php:81
+#: cli/CompressCommand.php:91
 msgid "--quality must be between 1 and 100."
 msgstr "--quality precisa estar entre 1 e 100."
 
-#: cli/CompressCommand.php:85
+#: cli/CompressCommand.php:95
 msgid "--min-saving must be between 0 and 99."
 msgstr "--min-saving precisa estar entre 0 e 99."
 
-#: cli/CompressCommand.php:96
+#: cli/CompressCommand.php:106
 msgid "No image engine available. Install the GD or Imagick extension, or php-vips with FFI."
 msgstr "Nenhum motor de imagem disponível. Instale a extensão GD ou Imagick, ou o php-vips com FFI."
 
-#: cli/CompressCommand.php:151
+#: cli/CompressCommand.php:163
 msgid "Use either --all or --file-id=<id>."
 msgstr "Use --all ou --file-id=<id>."
 
-#: cli/CompressCommand.php:189
+#: cli/CompressCommand.php:201
 msgid "Metadata (EXIF, XMP, IPTC, ICC) is restored byte for byte after every engine."
 msgstr "Os metadados (EXIF, XMP, IPTC, ICC) são restaurados byte a byte depois de qualquer motor."
 
 #. translators: %s is the invalid status value.
-#: cli/CompressCommand.php:250
+#: cli/CompressCommand.php:278
 #, php-format
 msgid "Invalid status \"%s\". Use pending, referenced, library_only or orphan."
 msgstr "Status inválido \"%s\". Use pending, referenced, library_only ou orphan."
 
-#: includes/Compression/ImageCompressor.php:64
+#: includes/Compression/ImageCompressor.php:66
 msgid "No images to compress."
 msgstr "Nenhuma imagem para comprimir."
 
 #. translators: %d is the last file ID processed by the interrupted operation.
-#: includes/Compression/ImageCompressor.php:84
+#: includes/Compression/ImageCompressor.php:86
 #, php-format
 msgid "Resuming after file ID %d."
 msgstr "Retomando depois do arquivo de ID %d."
 
 #. translators: %1$s is an optional "[DRY RUN] " prefix, %2$s the number of images, %3$s the engine list.
-#: includes/Compression/ImageCompressor.php:102
+#: includes/Compression/ImageCompressor.php:106
 #, php-format
 msgid "%1$sCompressing %2$s images (engines: %3$s)..."
 msgstr "%1$sComprimindo %2$s imagens (motores: %3$s)..."
 
-#: includes/Compression/ImageCompressor.php:108
+#: includes/Compression/ImageCompressor.php:112
 msgid "Compressing"
 msgstr "Comprimindo"
 
-#: includes/Compression/ImageCompressor.php:178
+#: includes/Compression/ImageCompressor.php:182
 msgid "Skipped files:"
 msgstr "Arquivos pulados:"
 
 #. translators: %1$s images that would be compressed, %2$s bytes that would be saved, %3$s skipped, %4$s errors.
-#: includes/Compression/ImageCompressor.php:184
+#: includes/Compression/ImageCompressor.php:188
 #, php-format
 msgid "%1$s images would be compressed, saving %2$s. %3$s skipped, %4$s errors."
 msgstr "%1$s imagens seriam comprimidas, economizando %2$s. %3$s puladas, %4$s erros."
 
 #. translators: %1$s images compressed, %2$s bytes saved, %3$s skipped, %4$s errors.
-#: includes/Compression/ImageCompressor.php:186
+#: includes/Compression/ImageCompressor.php:190
 #, php-format
 msgid "%1$s images compressed, %2$s saved. %3$s skipped, %4$s errors."
 msgstr "%1$s imagens comprimidas, %2$s economizados. %3$s puladas, %4$s erros."
 
-#: includes/Compression/ImageCompressor.php:333
+#: includes/Compression/ImageCompressor.php:351
 msgid "No compressed files to restore."
 msgstr "Nenhum arquivo comprimido para restaurar."
 
-#: includes/Compression/ImageCompressor.php:350
+#: includes/Compression/ImageCompressor.php:368
 msgid "Restoring"
 msgstr "Restaurando"
 
 #. translators: %1$s is the number of images restored, %2$s the error count.
-#: includes/Compression/ImageCompressor.php:404
+#: includes/Compression/ImageCompressor.php:423
 #, php-format
 msgid "%1$s images restored. %2$s errors."
 msgstr "%1$s imagens restauradas. %2$s erros."
@@ -1018,54 +1013,54 @@ msgstr "O Refaxination requer %1$s %2$s ou superior (atual: %3$s)."
 msgid "⛔ --reset and --resume are mutually exclusive. Remove one of them."
 msgstr "⛔ --reset e --resume são mutuamente exclusivos. Remova um deles."
 
-#: admin/assets/refaxination.js:192
+#: admin/assets/refaxination.js:198
 msgid "⚠️ Select at least one status."
 msgstr "⚠️ Selecione pelo menos um status."
 
-#: admin/assets/refaxination.js:199
+#: admin/assets/refaxination.js:205
 msgid "✔ Dry run active, no image will be replaced."
 msgstr "✔ Simulação ativa, nenhuma imagem será substituída."
 
-#: admin/assets/refaxination.js:212
-#: admin/assets/refaxination.js:269
+#: admin/assets/refaxination.js:218
+#: admin/assets/refaxination.js:275
 msgid "⛔ --all and --file-id are mutually exclusive. Remove one of them."
 msgstr "⛔ --all e --file-id são mutuamente exclusivos. Remova um deles."
 
-#: admin/assets/refaxination.js:218
-#: admin/assets/refaxination.js:275
+#: admin/assets/refaxination.js:224
+#: admin/assets/refaxination.js:281
 msgid "⚠️ Enter the file ID."
 msgstr "⚠️ Informe o ID do arquivo."
 
-#: admin/assets/refaxination.js:220
-#: admin/assets/refaxination.js:277
+#: admin/assets/refaxination.js:226
+#: admin/assets/refaxination.js:283
 msgid "⚠️ Select --all or --file-id to specify what to restore."
 msgstr "⚠️ Selecione --all ou --file-id para especificar o que restaurar."
 
-#: admin/assets/refaxination.js:256
+#: admin/assets/refaxination.js:262
 msgid "✔ Dry run active, no files will be moved."
 msgstr "✔ Simulação ativa, nenhum arquivo será movido."
 
-#: admin/assets/refaxination.js:257
+#: admin/assets/refaxination.js:263
 msgid "⚠️ Live run, files will be moved to orphans/."
 msgstr "⚠️ Execução real, os arquivos serão movidos para orphans/."
 
-#: admin/assets/refaxination.js:295
+#: admin/assets/refaxination.js:301
 msgid "⚠️ --group-by=type ignores --status. Use one or the other."
 msgstr "⚠️ --group-by=type ignora --status. Use um ou outro."
 
-#: admin/assets/refaxination.js:303
+#: admin/assets/refaxination.js:309
 msgid "💡 Redirect output: append > report.csv to the command."
 msgstr "💡 Redirecione a saída: adicione > report.csv ao comando."
 
-#: admin/assets/refaxination.js:316
+#: admin/assets/refaxination.js:322
 msgid "All plugin data, including the move audit log, will be deleted."
 msgstr "Todos os dados do plugin, incluindo o log de auditoria de movimentações, serão excluídos."
 
-#: admin/assets/refaxination.js:317
+#: admin/assets/refaxination.js:323
 msgid "Scan data will be cleared (moves table preserved)."
 msgstr "Os dados de varredura serão limpos (tabela de movimentações preservada)."
 
-#: admin/assets/refaxination.js:412
+#: admin/assets/refaxination.js:419
 msgid "Copied!"
 msgstr "Copiado!"
 
@@ -1110,19 +1105,19 @@ msgstr "A compressão trabalha com os arquivos indexados: rode antes as varredur
 msgid "Engines"
 msgstr "Motores"
 
-#: admin/views/compression.php:345
+#: admin/views/compression.php:367
 msgid "Lists the image engines available on the server, their version and the formats each one can handle."
 msgstr "Lista os motores de imagem disponíveis no servidor, a versão e os formatos que cada um processa."
 
-#: admin/views/compression.php:387
+#: admin/views/compression.php:409
 msgid "Older than"
 msgstr "Mais antigos que"
 
-#: admin/views/compression.php:395
+#: admin/views/compression.php:417
 msgid "Days:"
 msgstr "Dias:"
 
-#: admin/views/compression.php:409
+#: admin/views/compression.php:431
 msgid "Deletes without asking for confirmation in the terminal."
 msgstr "Apaga sem pedir confirmação no terminal."
 
@@ -1148,81 +1143,109 @@ msgstr "Originais em uploads/refaxination-originals/"
 msgid "Empty quarantine"
 msgstr "Esvaziar quarentena"
 
-#. translators: HTML tags <strong>, <em> and <code> must be preserved
-#: admin/views/compression.php:121
-msgid "Re-encodes images in place to save space with the highest possible quality. <strong>The format never changes</strong>: JPEG stays JPEG, PNG stays PNG, GIF stays GIF and WebP stays WebP. PNG, GIF and lossless WebP are compressed <em>losslessly</em> (pixels are verified to be identical); JPEG keeps its original quality, capped by <code>--quality</code>. EXIF, XMP, IPTC and ICC data are kept byte for byte, and a file is only replaced when it gets smaller. The originals stay in quarantine in <code>uploads/refaxination-originals/</code>."
-msgstr "Recodifica as imagens no próprio lugar para economizar espaço com a maior qualidade possível. <strong>O formato nunca muda</strong>: JPEG continua JPEG, PNG continua PNG, GIF continua GIF e WebP continua WebP. PNG, GIF e WebP lossless são comprimidos <em>sem perda</em> (os pixels são conferidos e precisam ser idênticos); o JPEG mantém a qualidade original, limitada por <code>--quality</code>. Os dados EXIF, XMP, IPTC e ICC são mantidos byte a byte, e o arquivo só é substituído quando fica menor. Os originais ficam em quarentena em <code>uploads/refaxination-originals/</code>."
-
-#: admin/views/compression.php:244
+#: admin/views/compression.php:266
 msgid "Also processes images that were already compressed, starting again from the original in quarantine."
 msgstr "Também processa imagens que já foram comprimidas, partindo de novo do original em quarentena."
 
 #. translators: HTML tags <em> must be preserved
-#: admin/views/compression.php:259
+#: admin/views/compression.php:281
 msgid "By default only images in use are compressed (<em>referenced</em> and <em>library only</em>). Files in the cleanup quarantine (<em>moved</em>) are never touched."
 msgstr "Por padrão só as imagens em uso são comprimidas (<em>referenciado</em> e <em>apenas na biblioteca</em>). Arquivos na quarentena da limpeza (<em>movido</em>) nunca são tocados."
 
 #. translators: HTML tags <code> must be preserved
-#: admin/views/compression.php:288
+#: admin/views/compression.php:310
 msgid "Puts back the original of compressed images from the quarantine in <code>uploads/refaxination-originals/</code>. To free that space once you are happy with the result, run <code>wp refaxination compress purge-quarantine</code> (restore is then no longer possible)."
 msgstr "Devolve o original das imagens comprimidas a partir da quarentena em <code>uploads/refaxination-originals/</code>. Para liberar esse espaço quando estiver satisfeito com o resultado, rode <code>wp refaxination compress purge-quarantine</code> (depois disso não é mais possível restaurar)."
 
 #. translators: HTML tag <strong> must be preserved
-#: admin/views/compression.php:359
+#: admin/views/compression.php:381
 msgid "<strong>Important:</strong> originals deleted from the quarantine cannot be recovered, and those images can no longer be restored."
 msgstr "<strong>Importante:</strong> originais apagados da quarentena não podem ser recuperados, e essas imagens não poderão mais ser restauradas."
 
 #. translators: HTML tag <code> must be preserved
-#: admin/views/compression.php:365
+#: admin/views/compression.php:387
 msgid "Deletes the originals kept in quarantine in <code>uploads/refaxination-originals/</code> to free the space once you are happy with the result."
 msgstr "Apaga os originais guardados em quarentena em <code>uploads/refaxination-originals/</code> para liberar espaço quando você estiver satisfeito com o resultado."
 
-#: admin/views/compression.php:379
+#: admin/views/compression.php:401
 msgid "Shows how many originals and how much space would be freed, without deleting anything."
 msgstr "Mostra quantos originais e quanto espaço seriam liberados, sem apagar nada."
 
-#: admin/views/compression.php:392
+#: admin/views/compression.php:414
 msgid "Only deletes originals of images compressed more than this many days ago."
 msgstr "Só apaga originais de imagens comprimidas há mais dias do que este número."
 
 #. translators: %s is the number of images.
-#: cli/CompressCommand.php:104
+#: cli/CompressCommand.php:114
 #, php-format
 msgid "Compress up to %s images in place? Originals stay in quarantine (refaxination-originals/) and can be restored with `wp refaxination compress restore`."
 msgstr "Comprimir até %s imagens no lugar? Os originais ficam em quarentena (refaxination-originals/) e podem ser restaurados com `wp refaxination compress restore`."
 
 #. translators: %s is the number of quarantined originals.
-#: cli/CompressCommand.php:222
+#: cli/CompressCommand.php:234
 #, php-format
 msgid "Permanently delete %s originals from the quarantine? Those images can no longer be restored."
 msgstr "Apagar definitivamente %s originais da quarentena? Essas imagens não poderão mais ser restauradas."
 
 #. translators: %1$s is the number of quarantined originals, %2$s their total size.
-#: cli/CompressCommand.php:231
+#: cli/CompressCommand.php:243
 #, php-format
 msgid "%1$s originals would be deleted from the quarantine (%2$s)."
 msgstr "%1$s originais seriam apagados da quarentena (%2$s)."
 
 #. translators: %1$s is the number of quarantined originals, %2$s their total size.
-#: cli/CompressCommand.php:233
+#: cli/CompressCommand.php:245
 #, php-format
 msgid "%1$s originals deleted from the quarantine (%2$s)."
 msgstr "%1$s originais apagados da quarentena (%2$s)."
 
 #. translators: %s is the relative path of the image being restored.
-#: includes/Compression/ImageCompressor.php:362
+#: includes/Compression/ImageCompressor.php:380
 #, php-format
 msgid "  [DRY] %s ← original from refaxination-originals/"
 msgstr "  [SIMULAÇÃO] %s ← original de refaxination-originals/"
 
-#: admin/assets/refaxination.js:200
+#: admin/assets/refaxination.js:206
 msgid "⚠️ Live run, images will be replaced (originals kept in quarantine, refaxination-originals/)."
 msgstr "⚠️ Execução real, as imagens serão substituídas (originais guardados em quarentena, refaxination-originals/)."
 
-#: admin/assets/refaxination.js:239
+#: admin/assets/refaxination.js:245
 msgid "✔ Dry run active, nothing will be deleted from the quarantine."
 msgstr "✔ Simulação ativa, nada será apagado da quarentena."
 
-#: admin/assets/refaxination.js:240
+#: admin/assets/refaxination.js:246
 msgid "⚠️ The quarantined originals will be deleted and those images can no longer be restored."
 msgstr "⚠️ Os originais em quarentena serão apagados e essas imagens não poderão mais ser restauradas."
+
+#. translators: HTML tags <strong>, <em> and <code> must be preserved
+#: admin/views/compression.php:121
+msgid "Re-encodes images in place to save space with the highest possible quality. <strong>The format never changes</strong>: JPEG stays JPEG, PNG stays PNG, GIF stays GIF and WebP stays WebP. PNG, GIF and lossless WebP are compressed <em>losslessly</em> (pixels are verified to be identical); JPEG keeps its original quality, capped by <code>--quality</code>. Dimensions only change when <code>--max-width</code> or <code>--max-height</code> is set. EXIF, XMP, IPTC and ICC data are kept byte for byte, and a file is only replaced when it gets smaller. The originals stay in quarantine in <code>uploads/refaxination-originals/</code>."
+msgstr "Recodifica as imagens no próprio lugar para economizar espaço com a maior qualidade possível. <strong>O formato nunca muda</strong>: JPEG continua JPEG, PNG continua PNG, GIF continua GIF e WebP continua WebP. PNG, GIF e WebP lossless são comprimidos <em>sem perda</em> (os pixels são conferidos e precisam ser idênticos); o JPEG mantém a qualidade original, limitada por <code>--quality</code>. As dimensões só mudam quando <code>--max-width</code> ou <code>--max-height</code> é informado. Os dados EXIF, XMP, IPTC e ICC são mantidos byte a byte, e o arquivo só é substituído quando fica menor. Os originais ficam em quarentena em <code>uploads/refaxination-originals/</code>."
+
+#. translators: HTML tag <strong> must be preserved
+#: admin/views/compression.php:153
+msgid "Upper limit for JPEG and lossy WebP. Images saved at a lower quality keep their own quality, so they never get worse than they are. <strong>Default: 100.</strong>"
+msgstr "Limite para JPEG e WebP com perda. Imagens salvas com qualidade menor mantêm a própria qualidade, então nunca pioram. <strong>Padrão: 100.</strong>"
+
+#: admin/views/compression.php:166
+msgid "Maximum dimensions"
+msgstr "Dimensões máximas"
+
+#. translators: HTML tag <strong> must be preserved
+#: admin/views/compression.php:173
+msgid "Scales larger images down to fit these limits, keeping the aspect ratio (a 5000x1000 image with a 2000x2000 limit becomes 2000x400). Fill in one or both. <strong>Only the main file is resized</strong>, thumbnails are left as they are."
+msgstr "Reduz as imagens maiores até caberem nesses limites, mantendo a proporção (uma imagem 5000x1000 com limite 2000x2000 vira 2000x400). Preencha um ou os dois. <strong>Só o arquivo principal é redimensionado</strong>; as miniaturas ficam como estão."
+
+#: admin/views/compression.php:177
+msgid "Width:"
+msgstr "Largura:"
+
+#: admin/views/compression.php:179
+msgid "Height:"
+msgstr "Altura:"
+
+#. translators: %s is the option name, e.g. --max-width.
+#: cli/CompressCommand.php:260
+#, php-format
+msgid "--%s must be a positive whole number of pixels."
+msgstr "--%s precisa ser um número inteiro positivo de pixels."

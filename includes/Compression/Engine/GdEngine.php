@@ -74,6 +74,10 @@ final class GdEngine implements EngineInterface
     {
         $image = $this->load($info->path, $info->mime);
 
+        if ($profile->resizes()) {
+            $image = $this->resize($image, (int) $profile->width, (int) $profile->height);
+        }
+
         if ($info->mime === ImageInfo::JPEG) {
             // Progressive mode also makes libjpeg optimise the Huffman tables.
             imageinterlace($image, true);
@@ -119,6 +123,36 @@ final class GdEngine implements EngineInterface
         }
 
         return true;
+    }
+
+    private function resize(\GdImage $source, int $width, int $height): \GdImage
+    {
+        $palette     = ! imageistruecolor($source);
+        $transparent = imagecolortransparent($source);
+
+        $resized = imagecreatetruecolor($width, $height);
+        if (! $resized instanceof \GdImage) {
+            throw new \RuntimeException('GD could not allocate the resized image.');
+        }
+
+        imagealphablending($resized, false);
+        imagesavealpha($resized, true);
+        imagefill($resized, 0, 0, imagecolorallocatealpha($resized, 0, 0, 0, 127));
+
+        if (! imagecopyresampled($resized, $source, 0, 0, 0, 0, $width, $height, imagesx($source), imagesy($source))) {
+            throw new \RuntimeException('GD failed to resize the image.');
+        }
+
+        if ($palette) {
+            // Back to a palette so PNG type 3 and GIF stay palette images.
+            imagetruecolortopalette($resized, false, max(2, min(256, imagecolorstotal($source))));
+            if ($transparent >= 0) {
+                $index = imagecolorclosestalpha($resized, 0, 0, 0, 127);
+                imagecolortransparent($resized, $index);
+            }
+        }
+
+        return $resized;
     }
 
     private function load(string $path, string $mime): \GdImage

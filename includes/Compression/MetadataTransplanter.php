@@ -6,8 +6,11 @@ namespace Refaxination\Compression;
 
 final class MetadataTransplanter
 {
-    public static function transplant(string $originalPath, string $newPath, ImageInfo $info): void
+    public static function transplant(string $originalPath, string $newPath, ImageInfo $info, ?int $width = null, ?int $height = null): void
     {
+        $width  ??= $info->width;
+        $height ??= $info->height;
+
         $original = self::read($originalPath);
         $new      = self::read($newPath);
 
@@ -15,7 +18,7 @@ final class MetadataTransplanter
             ImageInfo::JPEG => self::transplantJpeg($original, $new),
             ImageInfo::PNG  => self::transplantPng($original, $new),
             ImageInfo::GIF  => self::transplantGif($original, $new),
-            ImageInfo::WEBP => self::transplantWebp($original, $new, $info),
+            ImageInfo::WEBP => self::transplantWebp($original, $new, $width, $height),
             default         => throw new \RuntimeException('Unsupported format: ' . $info->mime), // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- CLI only.
         };
 
@@ -128,7 +131,7 @@ final class MetadataTransplanter
         return $out;
     }
 
-    private static function transplantWebp(string $original, string $new, ImageInfo $info): string
+    private static function transplantWebp(string $original, string $new, int $width, int $height): string
     {
         $origMeta = [];
         foreach (WebpChunks::parse($original) as $chunk) {
@@ -170,8 +173,8 @@ final class MetadataTransplanter
             | (isset($origMeta['XMP ']) ? 0x04 : 0);
 
         $vp8x = chr($flags) . "\0\0\0"
-            . substr(pack('V', $info->width - 1), 0, 3)
-            . substr(pack('V', $info->height - 1), 0, 3);
+            . substr(pack('V', $width - 1), 0, 3)
+            . substr(pack('V', $height - 1), 0, 3);
 
         $chunks = [['VP8X', $vp8x]];
         if (isset($origMeta['ICCP'])) {

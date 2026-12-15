@@ -66,6 +66,10 @@ Preview the compression, then run it:
 
 `wp refaxination compress run --quality=90`
 
+Scale main images down to fit 2000x2000, keeping the aspect ratio:
+
+`wp refaxination compress run --max-width=2000 --max-height=2000`
+
 Put the originals back, or empty the quarantine once you are happy:
 
 `wp refaxination compress restore --all`

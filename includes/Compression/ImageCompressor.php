@@ -48,13 +48,15 @@ class ImageCompressor
     public function run(
         EngineResolver $resolver,
         array $statuses,
-        int $maxQuality = 90,
+        int $maxQuality = 100,
         float $minSaving = 1.0,
         int $batchSize = 50,
         bool $dryRun = false,
         bool $resume = false,
         bool $force = false,
         ?string $engineName = null,
+        ?int $maxWidth = null,
+        ?int $maxHeight = null,
     ): void {
         global $wpdb;
 
@@ -90,6 +92,8 @@ class ImageCompressor
             'statuses'   => $statuses,
             'engine'     => $engineName,
             'quality'    => $maxQuality,
+            'max_width'  => $maxWidth,
+            'max_height' => $maxHeight,
             'min_saving' => $minSaving,
             'force'      => $force,
             'resume'     => $resume,
@@ -122,7 +126,7 @@ class ImageCompressor
             // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
             $batch = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
                 $wpdb->prepare(
-                    "SELECT id, relative_path, filename, file_size, mime_type, attachment_id, parent_id
+                    "SELECT id, relative_path, filename, file_size, mime_type, is_thumbnail, attachment_id, parent_id
                      FROM %i
                      WHERE mime_type IN ({$mimePlaceholders}) AND status IN ({$statusPlaceholders})
                        AND status != 'moved' AND (%d = 1 OR compressed_at IS NULL) AND id > %d
@@ -136,7 +140,7 @@ class ImageCompressor
 
             foreach ($batch as $file) {
                 try {
-                    $saved += $this->processFile($file, $resolver, $maxQuality, $minSaving, $dryRun, $opId);
+                    $saved += $this->processFile($file, $resolver, $maxQuality, $minSaving, $dryRun, $opId, $maxWidth, $maxHeight);
                     $compressed++;
                 } catch (SkipFile $skip) {
                     $skipped++;
@@ -188,8 +192,16 @@ class ImageCompressor
         \WP_CLI::success(sprintf($message, number_format($compressed), size_format($saved, 2) ?: '0 B', number_format($skipped), number_format($errors)));
     }
 
-    private function processFile(array $file, EngineResolver $resolver, int $maxQuality, float $minSaving, bool $dryRun, int $opId): int
-    {
+    private function processFile(
+        array $file,
+        EngineResolver $resolver,
+        int $maxQuality,
+        float $minSaving,
+        bool $dryRun,
+        int $opId,
+        ?int $maxWidth = null,
+        ?int $maxHeight = null,
+    ): int {
         $relative = (string) $file['relative_path'];
         $absolute = $this->uploadsDir . $relative;
 
@@ -224,7 +236,11 @@ class ImageCompressor
             throw new SkipFile('no available engine supports ' . $this->variantLabel($info)); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- CLI only.
         }
 
-        $profile = CompressionProfile::for($info, $maxQuality);
+        // Only the main file of an attachment is resized; its intermediate sizes are already smaller.
+        $isMain  = empty($file['is_thumbnail']);
+        $profile = CompressionProfile::for($info, $maxQuality, $isMain ? $maxWidth : null, $isMain ? $maxHeight : null);
+        $width   = $profile->resizes() ? (int) $profile->width : $info->width;
+        $height  = $profile->resizes() ? (int) $profile->height : $info->height;
 
         require_once ABSPATH . 'wp-admin/includes/file.php';
         $tmp = wp_tempnam($file['filename']);
@@ -241,10 +257,10 @@ class ImageCompressor
                 throw new SkipFile($engine->name() . ' changed the file format', true);
             }
 
-            MetadataTransplanter::transplant($source, $tmp, $info);
+            MetadataTransplanter::transplant($source, $tmp, $info, $width, $height);
 
             $result = ImageInspector::inspect($tmp);
-            if ($result === null || $result->width !== $info->width || $result->height !== $info->height) {
+            if ($result === null || $result->width !== $width || $result->height !== $height) {
                 throw new SkipFile($engine->name() . ' changed the dimensions', true);
             }
 
@@ -256,7 +272,8 @@ class ImageCompressor
                 throw new SkipFile('metadata could not be preserved', true);
             }
 
-            if ($profile->lossless && ! $engine->pixelsIdentical($source, $tmp, $info)) {
+            // A resized image cannot have identical pixels; the dimension check above covers it.
+            if ($profile->lossless && ! $profile->resizes() && ! $engine->pixelsIdentical($source, $tmp, $info)) {
                 throw new SkipFile($engine->name() . ' could not keep the pixels identical', true);
             }
 
@@ -285,19 +302,20 @@ class ImageCompressor
                 ProtectedDir::touch($absolute, $mtime);
 
                 $this->markFile((int) $file['id'], $newSize, current_time('mysql'));
-                $this->syncAttachmentFilesize($file, $newSize);
+                $this->syncAttachmentMeta($file, $newSize, $width, $height);
             }
 
             $this->logCompression((int) $file['id'], $opId, $engine->name(), $info->mime, $profile, $originalSize, $newSize, $backup, $dryRun);
 
             if ($dryRun) {
                 \WP_CLI::line(sprintf(
-                    '  [DRY] %s  %s → %s (-%s%%, %s)',
+                    '  [DRY] %s  %s → %s (-%s%%, %s)%s',
                     $relative,
                     size_format($currentSize, 1),
                     size_format($newSize, 1),
                     number_format($saving, 1),
-                    $engine->name()
+                    $engine->name(),
+                    $profile->resizes() ? sprintf('  %dx%d → %dx%d', $info->width, $info->height, $width, $height) : ''
                 ));
             }
 
@@ -373,9 +391,10 @@ class ImageCompressor
                 ProtectedDir::copyVerified($backup, $target);
                 ProtectedDir::touch($target, $mtime);
 
-                $size = (int) filesize($target);
+                $size     = (int) filesize($target);
+                $original = ImageInspector::inspect($target);
                 $this->markFile((int) $row['file_id'], $size, null);
-                $this->syncAttachmentFilesize($row, $size);
+                $this->syncAttachmentMeta($row, $size, $original?->width, $original?->height);
 
                 $wpdb->query($wpdb->prepare( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
                     'UPDATE %i SET restored_at = %s WHERE file_id = %d AND is_dry_run = 0 AND restored_at IS NULL',
@@ -514,7 +533,7 @@ class ImageCompressor
         ]);
     }
 
-    private function syncAttachmentFilesize(array $file, int $size): void
+    private function syncAttachmentMeta(array $file, int $size, ?int $width = null, ?int $height = null): void
     {
         global $wpdb;
 
@@ -541,9 +560,19 @@ class ImageCompressor
         $filename = basename($relative);
         $changed  = false;
 
-        if (($meta['file'] ?? null) === $relative && isset($meta['filesize'])) {
-            $meta['filesize'] = $size;
-            $changed          = true;
+        if (($meta['file'] ?? null) === $relative) {
+            if (isset($meta['filesize'])) {
+                $meta['filesize'] = $size;
+                $changed          = true;
+            }
+
+            // Only the main file is ever resized, so only its dimensions can change.
+            if ($width !== null && $height !== null
+                && ((int) ($meta['width'] ?? 0) !== $width || (int) ($meta['height'] ?? 0) !== $height)) {
+                $meta['width']  = $width;
+                $meta['height'] = $height;
+                $changed        = true;
+            }
         }
 
         foreach ((array) ($meta['sizes'] ?? []) as $name => $data) {

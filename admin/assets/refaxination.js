@@ -172,8 +172,14 @@
                 var val = function (id, def) { return document.getElementById(id).value || def; };
                 if (dryChk.checked) parts.push('--dry-run');
                 if (document.getElementById('c-quality-chk').checked) {
-                    var q = Math.min(100, Math.max(1, parseInt(val('c-quality-val', '90'), 10) || 90));
+                    var q = Math.min(100, Math.max(1, parseInt(val('c-quality-val', '100'), 10) || 100));
                     parts.push('--quality=' + q);
+                }
+                if (document.getElementById('c-maxdim-chk').checked) {
+                    var mw = parseInt(val('c-maxwidth-val', ''), 10);
+                    var mh = parseInt(val('c-maxheight-val', ''), 10);
+                    if (mw > 0) parts.push('--max-width=' + mw);
+                    if (mh > 0) parts.push('--max-height=' + mh);
                 }
                 if (document.getElementById('c-engine-chk').checked) parts.push('--engine=' + val('c-engine-val', 'gd'));
                 if (document.getElementById('c-minsaving-chk').checked) {
@@ -367,6 +373,7 @@
     wireToggle('rp-format-chk', 'rp-format-row', null);
     wireToggle('rp-status-chk', 'rp-status-row', null);
     wireToggle('c-quality-chk', 'c-quality-row', null);
+    wireToggle('c-maxdim-chk', 'c-maxdim-row', null);
     wireToggle('c-engine-chk', 'c-engine-row', null);
     wireToggle('c-minsaving-chk', 'c-minsaving-row', null);
     wireToggle('c-batch-chk', 'c-batch-row', null);

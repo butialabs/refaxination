@@ -71,7 +71,14 @@ final class VipsEngine implements EngineInterface
 
     public function compress(ImageInfo $info, string $dest, CompressionProfile $profile): void
     {
-        $image = \Jcupitt\Vips\Image::newFromFile($info->path, ['access' => 'sequential']);
+        if ($profile->resizes()) {
+            $image = \Jcupitt\Vips\Image::newFromFile($info->path)->resize(
+                $profile->width / $info->width,
+                ['vscale' => $profile->height / $info->height, 'kernel' => 'lanczos3']
+            );
+        } else {
+            $image = \Jcupitt\Vips\Image::newFromFile($info->path, ['access' => 'sequential']);
+        }
         $keep  = $this->atLeast('8.15') ? ['keep' => self::KEEP_ALL] : ['strip' => false];
 
         switch ($info->mime) {

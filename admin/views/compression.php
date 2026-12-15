@@ -118,7 +118,7 @@ $lastOpTitle   = __('Last compression operation', 'refaxination');
             <p class="rfx-cmd-desc">
                 <?php
                 /* translators: HTML tags <strong>, <em> and <code> must be preserved */
-                echo wp_kses_post(__('Re-encodes images in place to save space with the highest possible quality. <strong>The format never changes</strong>: JPEG stays JPEG, PNG stays PNG, GIF stays GIF and WebP stays WebP. PNG, GIF and lossless WebP are compressed <em>losslessly</em> (pixels are verified to be identical); JPEG keeps its original quality, capped by <code>--quality</code>. EXIF, XMP, IPTC and ICC data are kept byte for byte, and a file is only replaced when it gets smaller. The originals stay in quarantine in <code>uploads/refaxination-originals/</code>.', 'refaxination'));
+                echo wp_kses_post(__('Re-encodes images in place to save space with the highest possible quality. <strong>The format never changes</strong>: JPEG stays JPEG, PNG stays PNG, GIF stays GIF and WebP stays WebP. PNG, GIF and lossless WebP are compressed <em>losslessly</em> (pixels are verified to be identical); JPEG keeps its original quality, capped by <code>--quality</code>. Dimensions only change when <code>--max-width</code> or <code>--max-height</code> is set. EXIF, XMP, IPTC and ICC data are kept byte for byte, and a file is only replaced when it gets smaller. The originals stay in quarantine in <code>uploads/refaxination-originals/</code>.', 'refaxination'));
                 ?>
             </p>
             <div class="rfx-options-grid">
@@ -150,12 +150,34 @@ $lastOpTitle   = __('Last compression operation', 'refaxination');
                     <p class="rfx-option-help">
                         <?php
                         /* translators: HTML tag <strong> must be preserved */
-                        echo wp_kses_post(__('Upper limit for JPEG and lossy WebP. Images saved at a lower quality keep their own quality, so they never get worse than they are. <strong>Default: 90.</strong>', 'refaxination'));
+                        echo wp_kses_post(__('Upper limit for JPEG and lossy WebP. Images saved at a lower quality keep their own quality, so they never get worse than they are. <strong>Default: 100.</strong>', 'refaxination'));
                         ?>
                     </p>
                     <div class="rfx-option-input-row" id="c-quality-row" style="display:none">
                         <label for="c-quality-val"><?php esc_html_e('Quality:', 'refaxination'); ?></label>
-                        <input type="number" id="c-quality-val" value="90" min="1" max="100">
+                        <input type="number" id="c-quality-val" value="100" min="1" max="100">
+                    </div>
+                </div>
+
+                <div class="rfx-option">
+                    <div class="rfx-option-header">
+                        <input type="checkbox" id="c-maxdim-chk">
+                        <div>
+                            <label for="c-maxdim-chk"><?php esc_html_e('Maximum dimensions', 'refaxination'); ?></label><br>
+                            <span class="rfx-option-flag">--max-width=&lt;px&gt; --max-height=&lt;px&gt;</span>
+                        </div>
+                    </div>
+                    <p class="rfx-option-help">
+                        <?php
+                        /* translators: HTML tag <strong> must be preserved */
+                        echo wp_kses_post(__('Scales larger images down to fit these limits, keeping the aspect ratio (a 5000x1000 image with a 2000x2000 limit becomes 2000x400). Fill in one or both. <strong>Only the main file is resized</strong>, thumbnails are left as they are.', 'refaxination'));
+                        ?>
+                    </p>
+                    <div class="rfx-option-input-row" id="c-maxdim-row" style="display:none">
+                        <label for="c-maxwidth-val"><?php esc_html_e('Width:', 'refaxination'); ?></label>
+                        <input type="number" id="c-maxwidth-val" value="2000" min="1" placeholder="px">
+                        <label for="c-maxheight-val"><?php esc_html_e('Height:', 'refaxination'); ?></label>
+                        <input type="number" id="c-maxheight-val" value="2000" min="1" placeholder="px">
                     </div>
                 </div>
 

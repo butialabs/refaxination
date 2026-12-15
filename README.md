@@ -34,6 +34,7 @@ wp refaxination report --format=csv
 wp refaxination compress engines
 wp refaxination compress run --dry-run
 wp refaxination compress run --status=referenced,library_only --quality=90
+wp refaxination compress run --max-width=2000 --max-height=2000
 wp refaxination compress restore --all
 wp refaxination compress purge-quarantine --older-than=30
 ```
@@ -42,7 +43,9 @@ wp refaxination compress purge-quarantine --older-than=30
 
 `wp refaxination compress run` never changes the format or the file name: a JPEG stays a JPEG, a PNG stays a PNG, a GIF stays a GIF and a WebP stays a WebP.
 
-PNG, GIF and lossless WebP are re-encoded without loss, and the decoded pixels must match the original. JPEG keeps the quality it was saved with (read from its quantisation tables) and its chroma subsampling, up to `--quality` (default 90). Lossy WebP is saved at `--quality`.
+PNG, GIF and lossless WebP are re-encoded without loss, and the decoded pixels must match the original. JPEG keeps the quality it was saved with (read from its quantisation tables) and its chroma subsampling, up to `--quality` (default 100, so JPEG quality never drops unless you ask). Lossy WebP is saved at `--quality`.
+
+`--max-width` and `--max-height` (either or both) scale the main file of an image down to fit, keeping its aspect ratio: with a 2000x2000 limit, a 5000x1000 image becomes 2000x400. Smaller images are never upscaled, thumbnails and animated GIFs are never resized, and the attachment's width and height in WordPress are updated (and put back by `compress restore`). The pixel check does not apply to resized images, and EXIF keeps the original pixel dimensions.
 
 EXIF, XMP, IPTC, ICC and text metadata are copied back byte for byte. A file is replaced only if it shrinks by at least `--min-saving` percent (default 1), and the original stays in quarantine in `uploads/refaxination-originals/`, where `compress restore` can bring it back.
 

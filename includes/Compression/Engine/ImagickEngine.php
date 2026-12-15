@@ -81,6 +81,10 @@ final class ImagickEngine implements EngineInterface
         $image = new \Imagick();
         $image->readImage($info->path);
 
+        if ($profile->resizes()) {
+            $image->resizeImage((int) $profile->width, (int) $profile->height, \Imagick::FILTER_LANCZOS, 1);
+        }
+
         switch ($info->mime) {
             case ImageInfo::JPEG:
                 $image->setImageCompression(\Imagick::COMPRESSION_JPEG);
