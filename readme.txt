@@ -4,7 +4,7 @@ Tags: media, files, uploads, orphaned, audit
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.1.0
+Stable tag: 1.1.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -103,6 +103,9 @@ By default the ones in use (referenced and library only). `--status` changes tha
 Yes, on ClassicPress 2.0 and later, which is built on WordPress 6.2. The plugin doesn't use blocks, and the admin screen works without the block editor scripts.
 
 == Changelog ==
+
+= 1.1.2 =
+* Compression can scale main images down to a maximum width and height, keeping the aspect ratio (`--max-width`, `--max-height`)
 
 = 1.1.0 =
 * Image compression (`wp refaxination compress`): same format and file name, metadata kept, lossless PNG/GIF/WebP, JPEG at its original quality

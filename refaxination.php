@@ -4,7 +4,7 @@
  * Plugin Name:       Refaxination
  * Plugin URI:        https://github.com/butialabs/refaxination
  * Description:       Audits and manages orphaned files in Uploads and compresses images without changing format or removing metadata. Works on WordPress and ClassicPress. All operations via WP-CLI.
- * Version:           1.1.0
+ * Version:           1.1.2
  * Requires at least: 6.2
  * Requires PHP:      8.2
  * Author:            Butiá Labs
@@ -20,7 +20,7 @@ if (! defined('ABSPATH')) {
     exit;
 }
 
-define('REFAXINATION_VERSION', '1.1.0');
+define('REFAXINATION_VERSION', '1.1.2');
 define('REFAXINATION_DIR', plugin_dir_path(__FILE__));
 define('REFAXINATION_URL', plugin_dir_url(__FILE__));
 
