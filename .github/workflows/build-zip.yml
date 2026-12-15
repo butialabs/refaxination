@@ -4,6 +4,13 @@ on:
   push:
     tags: ['[0-9]+.[0-9]+.[0-9]+', 'v[0-9]+.[0-9]+.[0-9]+']
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to build and attach refaxination.zip to (e.g. 1.1.1)'
+        required: true
+
+permissions:
+  contents: write
 
 jobs:
   ci:
@@ -12,15 +19,32 @@ jobs:
     needs: ci
     name: Build Zip
     runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v7
-
-      - name: Build
-        run: composer install --no-dev --optimize-autoloader
-
-      - name: WordPress Plugin Build Zip
-        uses: 10up/action-wordpress-plugin-build-zip@stable
         with:
-          archive-name: refaxination
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ref: ${{ env.TAG }}
+
+      - name: Install dependencies
+        run: composer install --no-dev --optimize-autoloader --no-interaction
+
+      - name: Build refaxination.zip
+        run: |
+          mkdir -p "$RUNNER_TEMP/build/refaxination"
+          rsync -a --exclude-from=.distignore ./ "$RUNNER_TEMP/build/refaxination/"
+          (cd "$RUNNER_TEMP/build" && zip -qr "$GITHUB_WORKSPACE/refaxination.zip" refaxination)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: refaxination
+          path: refaxination.zip
+
+      - name: Attach zip to GitHub release
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" refaxination.zip --clobber
+          else
+            gh release create "$TAG" refaxination.zip --title "$TAG" --generate-notes --verify-tag
+          fi
