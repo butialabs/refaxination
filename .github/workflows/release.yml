@@ -63,14 +63,14 @@ jobs:
 
       - name: Build ${{ steps.version.outputs.zip }}
         env:
-          ZIP: ${{ steps.version.outputs.zip }}
+          PACKAGE: ${{ steps.version.outputs.zip }}
         run: |
           mkdir -p "$RUNNER_TEMP/build/$SLUG"
           rsync -a --exclude-from=.distignore ./ "$RUNNER_TEMP/build/$SLUG/"
-          (cd "$RUNNER_TEMP/build" && zip -qr "$GITHUB_WORKSPACE/$ZIP" "$SLUG")
-          ROOTS="$(unzip -Z1 "$ZIP" | cut -d/ -f1 | sort -u)"
+          (cd "$RUNNER_TEMP/build" && zip -qr "$GITHUB_WORKSPACE/$PACKAGE" "$SLUG")
+          ROOTS="$(unzip -Z1 "$PACKAGE" | cut -d/ -f1 | sort -u)"
           [[ "$ROOTS" == "$SLUG" ]] || { echo "::error::Zip root must be only $SLUG/, got: $ROOTS"; exit 1; }
-          unzip -Z1 "$ZIP" | grep -qx "$SLUG/$SLUG.php" || { echo "::error::$SLUG/$SLUG.php missing from zip"; exit 1; }
+          unzip -Z1 "$PACKAGE" | grep -qx "$SLUG/$SLUG.php" || { echo "::error::$SLUG/$SLUG.php missing from zip"; exit 1; }
 
       - uses: actions/upload-artifact@v4
         with:
@@ -85,7 +85,7 @@ jobs:
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GH_REPO: ${{ github.repository }}
-      ZIP: ${{ needs.build.outputs.zip }}
+      PACKAGE: ${{ needs.build.outputs.zip }}
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -94,9 +94,9 @@ jobs:
       - name: Attach zip to GitHub Release
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$ZIP" --clobber
+            gh release upload "$TAG" "$PACKAGE" --clobber
           else
-            gh release create "$TAG" "$ZIP" --title "$TAG" --generate-notes --verify-tag --latest
+            gh release create "$TAG" "$PACKAGE" --title "$TAG" --generate-notes --verify-tag --latest
           fi
 
   wporg:

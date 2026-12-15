@@ -76,6 +76,10 @@ jobs:
           unzip -q "$RUNNER_TEMP/cp.zip" -d "$RUNNER_TEMP/cp"
           mv "$RUNNER_TEMP"/cp/ClassicPress-release-* "$RUNNER_TEMP/wp"
           cd "$RUNNER_TEMP/wp"
+          # WP-CLI 3 runs plugin commands in a faked wp-admin request. ClassicPress's
+          # admin bootstrap then redirects to its upgrade screen and WP-CLI exits 0
+          # silently (activate does nothing, is-active always passes). Load it as CLI.
+          echo 'context: cli' > wp-cli.yml
           wp config create --dbname=wp --dbuser=root --dbpass=ci --dbhost=127.0.0.1
           wp core install --url=http://localhost --title=CI --admin_user=ci --admin_password=ci-test-pass --admin_email=ci@example.org --skip-email
           wp eval 'echo "ClassicPress " . classicpress_version() . PHP_EOL;'
