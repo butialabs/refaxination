@@ -1,0 +1,130 @@
+name: Release
+
+# One build per tag, published to the GitHub Release (read by the ClassicPress
+# Directory) and to the WordPress.org SVN repository.
+
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+', 'v[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to rebuild and publish again (e.g. 1.0.0)'
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  SLUG: refaxination
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  ci:
+    uses: ./.github/workflows/php-lint.yml
+
+  build:
+    needs: ci
+    name: Build package
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      zip: ${{ steps.version.outputs.zip }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Check version matches tag
+        id: version
+        run: |
+          VERSION="${TAG#v}"
+          grep -Eq "^ \* Version: *${VERSION}[[:space:]]*$" "$SLUG.php" || { echo "::error::$SLUG.php Version != ${VERSION}"; exit 1; }
+          grep -Eq "^Stable tag: *${VERSION}[[:space:]]*$" readme.txt || { echo "::error::readme.txt Stable tag != ${VERSION}"; exit 1; }
+          grep -Eq "^ \* Requires CP: *[0-9]+\.[0-9]+[[:space:]]*$" "$SLUG.php" || { echo "::error::$SLUG.php needs a 'Requires CP: X.Y' header for the ClassicPress Directory"; exit 1; }
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "zip=${SLUG}-v${VERSION}.zip" >> "$GITHUB_OUTPUT"
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer
+          coverage: none
+
+      - name: Install production dependencies
+        run: |
+          if [[ -f composer.json ]]; then
+            composer install --no-dev --optimize-autoloader --no-interaction
+          fi
+
+      - name: Build ${{ steps.version.outputs.zip }}
+        env:
+          ZIP: ${{ steps.version.outputs.zip }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/build/$SLUG"
+          rsync -a --exclude-from=.distignore ./ "$RUNNER_TEMP/build/$SLUG/"
+          (cd "$RUNNER_TEMP/build" && zip -qr "$GITHUB_WORKSPACE/$ZIP" "$SLUG")
+          ROOTS="$(unzip -Z1 "$ZIP" | cut -d/ -f1 | sort -u)"
+          [[ "$ROOTS" == "$SLUG" ]] || { echo "::error::Zip root must be only $SLUG/, got: $ROOTS"; exit 1; }
+          unzip -Z1 "$ZIP" | grep -qx "$SLUG/$SLUG.php" || { echo "::error::$SLUG/$SLUG.php missing from zip"; exit 1; }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: ${{ steps.version.outputs.zip }}
+          if-no-files-found: error
+
+  github-release:
+    needs: build
+    name: GitHub Release (ClassicPress Directory)
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      ZIP: ${{ needs.build.outputs.zip }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+
+      - name: Attach zip to GitHub Release
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ZIP" --clobber
+          else
+            gh release create "$TAG" "$ZIP" --title "$TAG" --generate-notes --verify-tag --latest
+          fi
+
+  wporg:
+    needs: build
+    name: Deploy to WordPress.org
+    environment: production
+    runs-on: ubuntu-latest
+    concurrency:
+      group: wordpress-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+          path: dist
+
+      - name: Unpack build
+        run: unzip -q "dist/${{ needs.build.outputs.zip }}" -d dist
+
+      - name: WordPress Plugin Deploy
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        env:
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SLUG: ${{ env.SLUG }}
+          VERSION: ${{ needs.build.outputs.version }}
+          BUILD_DIR: dist/${{ env.SLUG }}

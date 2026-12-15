@@ -51,3 +51,37 @@ jobs:
           ln -s "$GITHUB_WORKSPACE" wp-content/plugins/refaxination
           wp plugin activate refaxination
           wp plugin is-active refaxination
+
+  smoke-classicpress:
+    name: Activate plugin on ClassicPress
+    runs-on: ubuntu-24.04
+    services:
+      db:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: ci
+          MARIADB_DATABASE: wp
+        ports: ['3306:3306']
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: wp-cli, composer
+      - name: Install ClassicPress and activate plugin
+        run: |
+          if [[ -f composer.json ]]; then composer install --no-dev --no-interaction; fi
+          curl -fsSL -o "$RUNNER_TEMP/cp.zip" https://www.classicpress.net/latest.zip
+          unzip -q "$RUNNER_TEMP/cp.zip" -d "$RUNNER_TEMP/cp"
+          mv "$RUNNER_TEMP"/cp/ClassicPress-release-* "$RUNNER_TEMP/wp"
+          cd "$RUNNER_TEMP/wp"
+          wp config create --dbname=wp --dbuser=root --dbpass=ci --dbhost=127.0.0.1
+          wp core install --url=http://localhost --title=CI --admin_user=ci --admin_password=ci-test-pass --admin_email=ci@example.org --skip-email
+          wp eval 'echo "ClassicPress " . classicpress_version() . PHP_EOL;'
+          ln -s "$GITHUB_WORKSPACE" wp-content/plugins/refaxination
+          wp plugin activate refaxination
+          wp plugin is-active refaxination
+          wp refaxination scan files
+          wp refaxination scan refs
+          wp refaxination compress engines
