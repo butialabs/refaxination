@@ -29,7 +29,7 @@ msgstr ""
 
 #. Description of the plugin
 #: refaxination.php
-msgid "Audits and manages orphaned files in Uploads and compresses images without changing format or removing metadata. Works on WordPress and ClassicPress. All operations via WP-CLI."
+msgid "Finds orphaned files in Uploads and compresses images without changing format or metadata. WordPress and ClassicPress, via WP-CLI."
 msgstr ""
 
 #. Author of the plugin

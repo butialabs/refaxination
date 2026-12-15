@@ -39,6 +39,12 @@ wp refaxination compress restore --all
 wp refaxination compress purge-quarantine --older-than=30
 ```
 
+## ClassicPress
+
+Refaxination runs on ClassicPress 2.0 and later (the main file has a `Requires CP: 2.0` header) and is listed in the [ClassicPress Plugin Directory](https://directory.classicpress.net/). On ClassicPress, install it with the ClassicPress Directory Integration plugin ("Install CP Plugins" menu), which also delivers the updates: because of the `Requires CP` header, ClassicPress doesn't take updates for it from WordPress.org.
+
+Each tag publishes `refaxination-vX.Y.Z.zip` (unpacks to `refaxination/`) to the GitHub Release, which the ClassicPress directory reads, and the same build to WordPress.org.
+
 ## Image compression
 
 `wp refaxination compress run` never changes the format or the file name: a JPEG stays a JPEG, a PNG stays a PNG, a GIF stays a GIF and a WebP stays a WebP.
@@ -83,6 +89,11 @@ Files no available engine can process without loss (APNG, animated WebP, CMYK JP
 - SSP (Seriously Simple Podcasting)
 
 ## Changelog
+
+### 1.1.3
+
+* ClassicPress Plugin Directory support: `Requires CP: 2.0` header, one release workflow that publishes `refaxination-vX.Y.Z.zip` to the GitHub Release and the same build to WordPress.org, shorter plugin description
+* CI activates the plugin and runs the scans on the latest ClassicPress
 
 ### 1.1.0
 

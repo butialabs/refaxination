@@ -4,7 +4,7 @@ Tags: media, files, uploads, orphaned, audit
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.1.2
+Stable tag: 1.1.3
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -100,9 +100,13 @@ By default the ones in use (referenced and library only). `--status` changes tha
 
 = Does it work on ClassicPress? =
 
-Yes, on ClassicPress 2.0 and later, which is built on WordPress 6.2. The plugin doesn't use blocks, and the admin screen works without the block editor scripts.
+Yes, on ClassicPress 2.0 and later, which is built on WordPress 6.2. The plugin doesn't use blocks, and the admin screen works without the block editor scripts. On ClassicPress, install and update it from the ClassicPress Plugin Directory with the ClassicPress Directory Integration plugin.
 
 == Changelog ==
+
+= 1.1.3 =
+* Listed in the ClassicPress Plugin Directory (`Requires CP: 2.0` header, release zip for the directory)
+* Shorter plugin description
 
 = 1.1.2 =
 * Compression can scale main images down to a maximum width and height, keeping the aspect ratio (`--max-width`, `--max-height`)

@@ -982,8 +982,8 @@ msgstr "Economia da compressão:"
 
 #. Description of the plugin
 #: refaxination.php
-msgid "Audits and manages orphaned files in Uploads and compresses images without changing format or removing metadata. Works on WordPress and ClassicPress. All operations via WP-CLI."
-msgstr "Audita e gerencia arquivos órfãos em Uploads e comprime imagens sem mudar o formato nem remover metadados. Funciona no WordPress e no ClassicPress. Todas as operações via WP-CLI."
+msgid "Finds orphaned files in Uploads and compresses images without changing format or metadata. WordPress and ClassicPress, via WP-CLI."
+msgstr "Encontra arquivos órfãos em Uploads e comprime imagens sem mudar o formato nem os metadados. WordPress e ClassicPress, via WP-CLI."
 
 #. translators: %1$s is the platform and its version (e.g. "ClassicPress 2.4.1"), %2$s the PHP version.
 #: admin/views/partials/platform.php:13
